@@ -43,3 +43,8 @@ registered yet). Its sources are beside it: `protocol.tex` is the main file,
 text, `references.bib` the bibliography, and `figures/` holds every picture as
 an SVG source and as the PDF that the text includes. The title page names the
 commit of the sources the PDF was built from; `stamp.tex` holds it.
+
+Each release is archived on Zenodo with a DOI. Version `v0.1` is
+[10.5281/zenodo.25586078](https://doi.org/10.5281/zenodo.25586078); the DOI
+of the latest version is
+[10.5281/zenodo.25586077](https://doi.org/10.5281/zenodo.25586077).
