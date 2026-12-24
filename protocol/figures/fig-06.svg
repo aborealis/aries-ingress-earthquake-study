@@ -10,11 +10,11 @@
   <line x1="397" y1="376" x2="397" y2="82" stroke="#374151" stroke-width="1.2"></line>
   <text x="397" y="78" text-anchor="middle" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">threshold c = 0.5</text>
   <text x="684" y="90" text-anchor="end" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">event years</text>
-  <text x="290" y="280" text-anchor="start" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">calm years</text>
+  <text x="290" y="280" text-anchor="start" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">quiet years</text>
   <text x="551.8" y="184.8" text-anchor="middle" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">TPR = 0.95</text>
   <text x="551.8" y="200.8" text-anchor="middle" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">event years with P ≥ c</text>
   <text x="430" y="300" text-anchor="start" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">FPR = 0.05</text>
-  <text x="430" y="316" text-anchor="start" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">calm years with P ≥ c</text>
+  <text x="430" y="316" text-anchor="start" font-size="15.4" fill="#1f2937" style="white-space: pre; font-size: 15.4px;">quiet years with P ≥ c</text>
   <line x1="446" y1="325" x2="437.9" y2="360.7" stroke="#9ca3af" stroke-width="1"></line>
   <line x1="105" y1="376" x2="689" y2="376" stroke="#9ca3af" stroke-width="1"></line>
   <line x1="105" y1="376" x2="105" y2="216" stroke="#9ca3af" stroke-width="1"></line>
@@ -30,8 +30,8 @@
   <text x="689" y="398" text-anchor="middle" font-size="15.4" fill="#374151" style="white-space: pre; font-size: 15.4px;" transform="translate(0.0,4.0)">1.00</text>
   <text x="397" y="418" text-anchor="middle" font-size="16.8" fill="#374151" style="white-space: pre; font-size: 16.8px;">forecast probability P</text>
   <text x="60" y="306" text-anchor="middle" font-size="12" fill="#374151" transform="matrix(0, -1, 1, 0, -246, 356)" style="white-space: pre; font-size: 12px;">number of examples</text>
-  <rect x="307.9" y="436" width="12" height="12" rx="2" fill="#f47230"></rect>
-  <text x="335.9" y="446" text-anchor="start" font-size="15.4" fill="#374151" style="white-space: pre; font-size: 15.4px;">event years</text>
-  <rect x="428.1" y="436" width="12" height="12" rx="2" fill="#00b894"></rect>
-  <text x="456.1" y="446" text-anchor="start" font-size="15.4" fill="#374151" style="white-space: pre; font-size: 15.4px;">calm years</text>
+  <rect x="303.9" y="436" width="12" height="12" rx="2" fill="#f47230"></rect>
+  <text x="331.9" y="446" text-anchor="start" font-size="15.4" fill="#374151" style="white-space: pre; font-size: 15.4px;">event years</text>
+  <rect x="432.1" y="436" width="12" height="12" rx="2" fill="#00b894"></rect>
+  <text x="460.1" y="446" text-anchor="start" font-size="15.4" fill="#374151" style="white-space: pre; font-size: 15.4px;">quiet years</text>
 </svg>

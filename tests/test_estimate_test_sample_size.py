@@ -24,8 +24,8 @@ def test_test_block_counts_events_cells_and_cell_years() -> None:
         event(3, '2020-04-20 03:00', CELL_1_1),
         # Another cell.
         event(4, '2019-04-20 03:00', CELL_3_1),
-        # Astronomical year 2017: before the ingress of 2018.
-        event(5, '2018-03-01 03:00', CELL_1_3),
+        # Astronomical year 2013: before the ingress of 2014.
+        event(5, '2014-03-01 03:00', CELL_1_3),
         # Astronomical year 2022: after the ingress of 2022.
         event(6, '2022-04-20 03:00', CELL_1_3),
     )

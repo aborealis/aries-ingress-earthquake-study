@@ -3,7 +3,7 @@
 The script cleans the ISC-GEM catalog (fixed filters of article 2.1.2,
 cells of the grid, astronomical years, one event per cell and year of
 article 2.1.4) and counts what the test block, the astronomical years
-2018–2021, holds.
+2014–2021, holds.
 
 The count of cell-years is an upper estimate of the number of positive
 examples: declustering (article 2.1.3) and the search for a calm year
@@ -31,7 +31,7 @@ from catalog.geo_grid import CELL_COLUMNS, add_cell_centers
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CATALOG = PROJECT_ROOT / 'data' / 'isc-gem-cat.csv'
 
-FIRST_TEST_YEAR = 2018
+FIRST_TEST_YEAR = 2014
 LAST_TEST_YEAR = 2021
 
 

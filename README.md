@@ -14,9 +14,9 @@ pipenv run python planning/estimate_test_sample_size.py
 
 `estimate_test_sample_size` cleans the ISC-GEM catalogue with the fixed
 steps of the study and counts what the test block (the astronomical years
-2018–2021) holds: 1,389 events, 537 cells and 848 cell-years. The count of
+2014–2021) holds: 2,778 events, 775 cells and 1,666 cell-years. The count of
 cell-years is an upper estimate of the number of pairs in the test block:
-declustering and the search for a calm year are not written yet.
+declustering and the search for a quiet year are not written yet.
 
 To reproduce it, put the catalogue file into `data/` (see `data/README.md`) and run
 
@@ -37,7 +37,7 @@ pipenv run python planning/estimate_test_sample_size.py
 
 ## The protocol
 
-`protocol/protocol.pdf` is the protocol of the experiment, draft 0.1 (not
+`protocol/protocol.pdf` is the protocol of the experiment, draft 0.2 (not
 registered yet). Its sources are beside it: `protocol.tex` is the main file,
 `preamble.tex` the settings, `titlepage.tex` the title page, `body.tex` the
 text, `references.bib` the bibliography, and `figures/` holds every picture as

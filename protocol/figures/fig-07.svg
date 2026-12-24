@@ -63,7 +63,7 @@
   <line x1="111.4" y1="455" x2="133.4" y2="455" stroke="#f47230" stroke-width="2.2" stroke-linecap="round"></line>
   <text x="139.4" y="459" text-anchor="start" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">TPR: event years with forecast ≥ c</text>
   <line x1="374.2" y1="455" x2="396.2" y2="455" stroke="#00b894" stroke-width="2.2" stroke-linecap="round"></line>
-  <text x="402.2" y="459" text-anchor="start" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">FPR: calm years with forecast ≥ c</text>
+  <text x="402.2" y="459" text-anchor="start" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">FPR: quiet years with forecast ≥ c</text>
   <line x1="630.8" y1="455" x2="652.8" y2="455" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"></line>
   <text x="658.8" y="459" text-anchor="start" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">ROC curve</text>
 </svg>
