@@ -17,3 +17,17 @@ venv/
 # The ISC-GEM catalogue is not stored in the repository (see data/README.md)
 data/*
 !data/README.md
+
+# Auxiliary files of a LaTeX build in protocol/
+protocol/*.aux
+protocol/*.bbl
+protocol/*.bcf
+protocol/*.blg
+protocol/*.fdb_latexmk
+protocol/*.fls
+protocol/*.log
+protocol/*.out
+protocol/*.run.xml
+protocol/*.synctex.gz
+protocol/*.toc
+protocol/*.xdv

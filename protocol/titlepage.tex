@@ -1,0 +1,44 @@
+% Title page of the protocol. It names the commit of the LaTeX sources the
+% PDF was built from; the hash of the commit that holds the PDF is recorded
+% outside the document (tag, Zenodo, OSF).
+% Every block ends with \par, so that the next one does not join its line.
+\begin{titlepage}
+  \centering
+  \vspace*{12mm}
+  {\LARGE\bfseries The Relationship Between Planetary Positions at the Spring Equinox and Earthquakes:\par
+   A Complete Experimental Protocol\par}
+  \vspace{14mm}
+  \fbox{\parbox{0.84\textwidth}{\centering
+    \textbf{Draft, version 0.1 --- not registered}\par
+    \vspace{2pt}
+    The preregistration is planned for the moment when the experiment code is written and tested.\par}}\par
+  \vspace{16mm}
+  {\large Aleksei Borealis\par}
+  \vspace{2mm}
+  {\normalsize Morinus LLC\par}
+  \vspace{2mm}
+  {\small ORCID: \href{https://orcid.org/0009-0004-0674-4999}{0009-0004-0674-4999}\par}
+  \vspace{12mm}
+  {\normalsize \sourcedate\par}
+  \vspace{8mm}
+  {\small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    LaTeX source & \texttt{protocol/protocol.tex}, commit
+    \href{https://github.com/aborealis/aries-ingress-earthquake-study/commit/\sourcecommitfull}{\texttt{\sourcecommit}} \\
+    Repository & \url{https://github.com/aborealis/aries-ingress-earthquake-study} \\
+    \bottomrule
+  \end{tabular}\par}
+  \vfill
+  {\small
+  \begin{tabular}{@{}llp{9.4cm}@{}}
+    \toprule
+    \multicolumn{3}{@{}l}{\textbf{Document history}} \\
+    \midrule
+    Version & Date & Note \\
+    \midrule
+    0.1 & \sourcedateshort & First draft of the protocol. The experiment has not been run. \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{8mm}
+\end{titlepage}

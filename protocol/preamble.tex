@@ -1,0 +1,81 @@
+% Settings of the protocol. Read by protocol.tex after stamp.tex, which
+% defines \sourcecommit, \sourcedate and \sourcedateshort.
+% Font: Times-like text with matching math (newtx), built with XeLaTeX.
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[american]{babel}
+
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,mathtools}
+\usepackage{booktabs,longtable,array,tabularx,multirow}
+\usepackage{graphicx}
+% Figure captions carry the words of the text, without a "Figure N" label.
+\usepackage[font=small]{caption}
+\captionsetup[figure]{labelformat=empty}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{enumitem}
+\usepackage{fvextra}
+\usepackage{newunicodechar}
+% APA citations and reference list on BibTeX.
+\usepackage[natbibapa]{apacite}
+\bibliographystyle{apacite}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{
+  pdftitle={Relationship between planetary positions at the spring equinox and earthquakes: a complete experimental protocol (draft 0.1, not registered)},
+  pdfauthor={Aleksei Borealis}}
+\usepackage{cleveref}
+% Addresses and DOIs in the text font, not in typewriter: apacite switches
+% them to typewriter when the document begins, so this waits until then.
+\AtBeginDocument{\urlstyle{same}}
+
+% The headings carry their own numbers in the text, so LaTeX adds none.
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+% Levels four and five of the text are block headings, not run-in ones.
+\titleformat{\paragraph}{\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titleformat{\subparagraph}{\normalsize\bfseries\itshape}{\thesubparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.4ex plus .3ex}{0.4ex}
+\titlespacing*{\subparagraph}{0pt}{1.2ex plus .2ex}{0.3ex}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\small Draft, version 0.1 --- not registered}
+\fancyfoot[C]{\small\thepage}
+
+% Commands pandoc's LaTeX writer relies on its own template for.
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\providecommand{\real}[1]{#1}
+\setlength{\emergencystretch}{3em}
+
+% Characters of the running text that a text font does not carry.
+\newunicodechar{°}{\ensuremath{^\circ}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{η}{\ensuremath{\eta}}
+\newunicodechar{κ}{\ensuremath{\kappa}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{₀}{\textsubscript{0}}
+\newunicodechar{₁}{\textsubscript{1}}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{⁰}{\textsuperscript{0}}
+\newunicodechar{¹}{\textsuperscript{1}}
+\newunicodechar{²}{\textsuperscript{2}}
+\newunicodechar{³}{\textsuperscript{3}}
+\newunicodechar{⁴}{\textsuperscript{4}}
+\newunicodechar{⁵}{\textsuperscript{5}}
+\newunicodechar{⁻}{\textsuperscript{\ensuremath{-}}}

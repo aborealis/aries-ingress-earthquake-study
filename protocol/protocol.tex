@@ -1,0 +1,26 @@
+% Experimental protocol: the relationship between planetary positions at the
+% spring equinox and earthquakes.
+%
+% Files beside this one:
+%   preamble.tex     settings
+%   titlepage.tex    the title page
+%   body.tex         the text
+%   references.bib   the bibliography (APA style through apacite)
+%   figures/         the pictures: fig-NN.pdf is what body.tex includes,
+%                    fig-NN.svg is its source
+%   stamp.tex        the commit whose sources protocol.pdf was built from
+%   protocol.pdf     the built document
+\documentclass[11pt,a4paper]{article}
+\input{stamp}
+\input{preamble}
+
+\begin{document}
+\input{titlepage}
+\tableofcontents
+\clearpage
+\input{body}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{\refname}
+\bibliography{references}
+\end{document}

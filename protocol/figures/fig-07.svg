@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="470" viewBox="0 0 820 470" font-family="DejaVu Sans, Arial, sans-serif">
+  <text x="410.0" y="28.0" text-anchor="middle" font-size="18.0" fill="#1f2937" font-weight="bold" style="white-space: pre;">TPR and FPR as functions of the threshold, and the ROC curve</text>
+  <text x="410.0" y="48.0" text-anchor="middle" font-size="13.2" fill="#6b7280" style="white-space: pre;">Simulated data, same example. Each threshold c gives one pair (FPR, TPR).</text>
+  <line x1="105" y1="391" x2="400" y2="391" stroke="#9ca3af" stroke-width="1"></line>
+  <line x1="105" y1="391" x2="105" y2="91" stroke="#9ca3af" stroke-width="1"></line>
+  <line x1="99" y1="391" x2="105" y2="391" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="95" y="395" text-anchor="end" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">0</text>
+  <line x1="99" y1="241" x2="105" y2="241" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="95" y="245" text-anchor="end" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">0.5</text>
+  <line x1="99" y1="91" x2="105" y2="91" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="95" y="95" text-anchor="end" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">1</text>
+  <line x1="105" y1="391" x2="105" y2="397" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="105" y="413" text-anchor="middle" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;" transform="translate(0.0,1.7)">0</text>
+  <line x1="252.5" y1="391" x2="252.5" y2="397" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="252.5" y="413" text-anchor="middle" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;" transform="translate(0.0,1.7)">0.5</text>
+  <line x1="400" y1="391" x2="400" y2="397" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="400" y="413" text-anchor="middle" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;" transform="translate(0.0,1.7)">1</text>
+  <text x="252.5" y="435" text-anchor="middle" font-size="14.4" fill="#374151" style="white-space: pre; font-size: 14.4px;">threshold c</text>
+  <text x="60" y="236" text-anchor="middle" font-size="12" fill="#374151" transform="matrix(0, -1, 1, 0, -176, 301)" style="white-space: pre; font-size: 12px;">share of years</text>
+  <line x1="455" y1="391" x2="770" y2="391" stroke="#9ca3af" stroke-width="1"></line>
+  <line x1="455" y1="391" x2="455" y2="91" stroke="#9ca3af" stroke-width="1"></line>
+  <line x1="449" y1="391" x2="455" y2="391" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="445" y="395" text-anchor="end" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">0</text>
+  <line x1="449" y1="241" x2="455" y2="241" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="445" y="245" text-anchor="end" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">0.5</text>
+  <line x1="449" y1="91" x2="455" y2="91" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="445" y="95" text-anchor="end" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">1</text>
+  <line x1="455" y1="391" x2="455" y2="397" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="455" y="413" text-anchor="middle" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;" transform="translate(0.0,1.7)">0</text>
+  <line x1="612.5" y1="391" x2="612.5" y2="397" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="612.5" y="413" text-anchor="middle" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;" transform="translate(0.0,1.7)">0.5</text>
+  <line x1="770" y1="391" x2="770" y2="397" stroke="#9ca3af" stroke-width="1"></line>
+  <text x="770" y="413" text-anchor="middle" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;" transform="translate(0.0,1.7)">1</text>
+  <text x="612.5" y="435" text-anchor="middle" font-size="14.4" fill="#374151" style="white-space: pre; font-size: 14.4px;">FPR</text>
+  <text x="410" y="236" text-anchor="middle" font-size="12" fill="#374151" transform="matrix(0, -1, 1, 0, 174, 651)" style="white-space: pre; font-size: 12px;">TPR</text>
+  <text x="252.0" y="76.0" text-anchor="middle" font-size="14.4" fill="#1f2937" style="white-space: pre;">TPR and FPR depend on the threshold c</text>
+  <text x="612.0" y="76.0" text-anchor="middle" font-size="14.4" fill="#1f2937" style="white-space: pre;">The same pairs (FPR, TPR) form the ROC curve</text>
+  <path d="M 106.47 91.46 L 109.42 93.37 L 112.38 96.03 L 115.33 99.24 L 118.28 102.86 L 121.22 106.83 L 124.17 111.09 L 127.12 115.6 L 130.07 120.31 L 133.03 125.2 L 135.97 130.24 L 138.93 135.41 L 141.88 140.69 L 144.82 146.06 L 147.78 151.51 L 150.72 157.02 L 153.68 162.58 L 156.62 168.17 L 159.57 173.78 L 162.53 179.41 L 165.47 185.05 L 168.43 190.68 L 171.38 196.3 L 174.32 201.89 L 177.28 207.46 L 180.22 213 L 183.18 218.5 L 186.12 223.95 L 189.07 229.35 L 192.02 234.69 L 194.97 239.98 L 197.93 245.2 L 200.88 250.35 L 203.82 255.42 L 206.78 260.42 L 209.72 265.34 L 212.68 270.18 L 215.62 274.93 L 218.57 279.6 L 221.53 284.17 L 224.48 288.66 L 227.43 293.04 L 230.38 297.34 L 233.32 301.53 L 236.28 305.63 L 239.22 309.62 L 242.18 313.52 L 245.12 317.31 L 248.07 320.99 L 251.03 324.58 L 253.97 328.06 L 256.93 331.44 L 259.88 334.71 L 262.83 337.87 L 265.77 340.93 L 268.73 343.89 L 271.68 346.74 L 274.62 349.49 L 277.57 352.14 L 280.52 354.68 L 283.48 357.12 L 286.43 359.46 L 289.38 361.7 L 292.32 363.83 L 295.27 365.88 L 298.23 367.82 L 301.18 369.67 L 304.12 371.42 L 307.08 373.09 L 310.02 374.66 L 312.98 376.14 L 315.92 377.54 L 318.88 378.85 L 321.82 380.07 L 324.77 381.22 L 327.73 382.28 L 330.68 383.27 L 333.62 384.19 L 336.58 385.03 L 339.52 385.8 L 342.48 386.5 L 345.43 387.14 L 348.38 387.72 L 351.32 388.24 L 354.27 388.7 L 357.23 389.11 L 360.18 389.47 L 363.12 389.78 L 366.07 390.04 L 369.02 390.27 L 371.98 390.46 L 374.93 390.61 L 377.88 390.73 L 380.82 390.82 L 383.78 390.89 L 386.73 390.94 L 389.68 390.97 L 392.62 390.99 L 395.57 391 L 398.52 391" fill="none" stroke="#00b894" stroke-width="2.2" stroke-linejoin="round"></path>
+  <path d="M 106.47 91 L 109.42 91 L 112.38 91.01 L 115.33 91.03 L 118.28 91.06 L 121.22 91.11 L 124.17 91.18 L 127.12 91.27 L 130.07 91.39 L 133.03 91.54 L 135.97 91.73 L 138.93 91.95 L 141.88 92.22 L 144.82 92.53 L 147.78 92.89 L 150.72 93.3 L 153.68 93.76 L 156.62 94.28 L 159.57 94.86 L 162.53 95.5 L 165.47 96.2 L 168.43 96.97 L 171.38 97.81 L 174.32 98.73 L 177.28 99.72 L 180.22 100.78 L 183.18 101.93 L 186.12 103.15 L 189.07 104.46 L 192.02 105.86 L 194.97 107.34 L 197.93 108.91 L 200.88 110.57 L 203.82 112.33 L 206.78 114.18 L 209.72 116.12 L 212.68 118.16 L 215.62 120.3 L 218.57 122.54 L 221.53 124.88 L 224.48 127.32 L 227.43 129.86 L 230.38 132.51 L 233.32 135.26 L 236.28 138.11 L 239.22 141.06 L 242.18 144.13 L 245.12 147.29 L 248.07 150.56 L 251.03 153.94 L 253.97 157.42 L 256.93 161 L 259.88 164.69 L 262.83 168.48 L 265.77 172.38 L 268.73 176.37 L 271.68 180.47 L 274.62 184.66 L 277.57 188.95 L 280.52 193.34 L 283.48 197.82 L 286.43 202.4 L 289.38 207.06 L 292.32 211.82 L 295.27 216.66 L 298.23 221.58 L 301.18 226.58 L 304.12 231.65 L 307.08 236.8 L 310.02 242.02 L 312.98 247.31 L 315.92 252.65 L 318.88 258.05 L 321.82 263.5 L 324.77 269 L 327.73 274.53 L 330.68 280.11 L 333.62 285.7 L 336.58 291.32 L 339.52 296.95 L 342.48 302.59 L 345.43 308.22 L 348.38 313.83 L 351.32 319.42 L 354.27 324.98 L 357.23 330.49 L 360.18 335.94 L 363.12 341.31 L 366.07 346.59 L 369.02 351.76 L 371.98 356.8 L 374.93 361.69 L 377.88 366.4 L 380.82 370.91 L 383.78 375.17 L 386.73 379.14 L 389.68 382.76 L 392.62 385.97 L 395.57 388.63 L 398.52 390.54" fill="none" stroke="#f47230" stroke-width="2.2" stroke-linejoin="round"></path>
+  <circle cx="370.5" cy="354.3" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="370.5" cy="390.4" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="311.5" cy="244.7" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="311.5" cy="375.4" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="252.5" cy="155.7" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="252.5" cy="326.3" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="193.5" cy="106.6" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="193.5" cy="237.3" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="134.5" cy="91.6" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"></circle>
+  <circle cx="134.5" cy="127.7" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"></circle>
+  <text x="228.9" y="121.2" text-anchor="middle" font-size="13.2" fill="#1f2937" style="white-space: pre; font-size: 13.2px;">TPR</text>
+  <text x="228.9" y="285.2" text-anchor="middle" font-size="13.2" fill="#1f2937" style="white-space: pre; font-size: 13.2px;">FPR</text>
+  <path d="M 455 391 L 455 390.54 L 455 388.63 L 455.01 385.97 L 455.03 382.76 L 455.06 379.14 L 455.11 375.17 L 455.19 370.91 L 455.28 366.4 L 455.41 361.69 L 455.57 356.8 L 455.77 351.76 L 456 346.59 L 456.28 341.31 L 456.61 335.94 L 456.98 330.49 L 457.41 324.98 L 457.9 319.42 L 458.44 313.83 L 459.05 308.22 L 459.72 302.59 L 460.46 296.95 L 461.27 291.32 L 462.16 285.7 L 463.12 280.11 L 464.15 274.53 L 465.27 269 L 466.47 263.5 L 467.76 258.05 L 469.14 252.65 L 470.6 247.31 L 472.16 242.02 L 473.81 236.8 L 475.55 231.65 L 477.4 226.58 L 479.34 221.58 L 481.38 216.66 L 483.52 211.82 L 485.77 207.06 L 488.12 202.4 L 490.58 197.82 L 493.14 193.34 L 495.81 188.95 L 498.58 184.66 L 501.47 180.47 L 504.47 176.37 L 507.57 172.38 L 510.78 168.48 L 514.11 164.69 L 517.54 161 L 521.09 157.42 L 524.74 153.94 L 528.51 150.56 L 532.38 147.29 L 536.36 144.13 L 540.45 141.06 L 544.64 138.11 L 548.94 135.26 L 553.35 132.51 L 557.85 129.86 L 562.46 127.32 L 567.17 124.88 L 571.97 122.54 L 576.87 120.3 L 581.86 118.16 L 586.94 116.12 L 592.11 114.18 L 597.36 112.33 L 602.69 110.57 L 608.09 108.91 L 613.57 107.34 L 619.12 105.86 L 624.73 104.46 L 630.4 103.15 L 636.13 101.93 L 641.9 100.78 L 647.71 99.72 L 653.56 98.73 L 659.44 97.81 L 665.34 96.97 L 671.25 96.2 L 677.17 95.5 L 683.08 94.86 L 688.97 94.28 L 694.85 93.76 L 700.68 93.3 L 706.46 92.89 L 712.18 92.53 L 717.82 92.22 L 723.37 91.95 L 728.8 91.73 L 734.09 91.54 L 739.23 91.39 L 744.17 91.27 L 748.9 91.18 L 753.38 91.11 L 757.55 91.06 L 761.35 91.03 L 764.72 91.01 L 767.52 91 L 769.52 91 L 770 91" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round"></path>
+  <circle cx="455.7" cy="354.3" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"></circle>
+  <text x="465.7" y="370.3" text-anchor="start" font-size="13.2" fill="#1f2937" style="white-space: pre; font-size: 13.2px;">c = 0.9</text>
+  <circle cx="471.4" cy="244.7" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"></circle>
+  <text x="481.4" y="260.7" text-anchor="start" font-size="13.2" fill="#1f2937" style="white-space: pre; font-size: 13.2px;">c = 0.7</text>
+  <circle cx="522.9" cy="155.7" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"></circle>
+  <text x="532.9" y="171.7" text-anchor="start" font-size="13.2" fill="#1f2937" style="white-space: pre; font-size: 13.2px;">c = 0.5</text>
+  <circle cx="616.3" cy="106.6" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"></circle>
+  <text x="608.3" y="96.6" text-anchor="end" font-size="13.2" fill="#1f2937" style="white-space: pre; font-size: 13.2px;">c = 0.3</text>
+  <circle cx="731.5" cy="91.6" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"></circle>
+  <text x="721.5" y="109.6" text-anchor="end" font-size="13.2" fill="#1f2937" style="white-space: pre; font-size: 13.2px;">c = 0.1</text>
+  <line x1="111.4" y1="455" x2="133.4" y2="455" stroke="#f47230" stroke-width="2.2" stroke-linecap="round"></line>
+  <text x="139.4" y="459" text-anchor="start" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">TPR: event years with forecast ≥ c</text>
+  <line x1="374.2" y1="455" x2="396.2" y2="455" stroke="#00b894" stroke-width="2.2" stroke-linecap="round"></line>
+  <text x="402.2" y="459" text-anchor="start" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">FPR: calm years with forecast ≥ c</text>
+  <line x1="630.8" y1="455" x2="652.8" y2="455" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"></line>
+  <text x="658.8" y="459" text-anchor="start" font-size="13.2" fill="#374151" style="white-space: pre; font-size: 13.2px;">ROC curve</text>
+</svg>

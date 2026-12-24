@@ -33,3 +33,13 @@ pipenv run python planning/estimate_test_sample_size.py
 | `planning/` | Calculations made before the experiment; `estimate_test_sample_size.py` estimates the size of the test block |
 | `tests/` | Tests of the packages |
 | `data/` | The catalog file, downloaded by hand (not stored in git) |
+| `protocol/` | The experimental protocol: LaTeX sources, figures and the built PDF |
+
+## The protocol
+
+`protocol/protocol.pdf` is the protocol of the experiment, draft 0.1 (not
+registered yet). Its sources are beside it: `protocol.tex` is the main file,
+`preamble.tex` the settings, `titlepage.tex` the title page, `body.tex` the
+text, `references.bib` the bibliography, and `figures/` holds every picture as
+an SVG source and as the PDF that the text includes. The title page names the
+commit of the sources the PDF was built from; `stamp.tex` holds it.
