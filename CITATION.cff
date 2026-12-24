@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: >-
+  If you use the protocol or the companion code of this study,
+  please cite it using the metadata from this file.
+title: >-
+  The Relationship Between Planetary Positions at the Spring Equinox
+  and Earthquakes: A Complete Experimental Protocol
+type: software
+authors:
+  - family-names: Borealis
+    given-names: Aleksei
+    orcid: "https://orcid.org/0009-0004-0674-4999"
+    affiliation: Morinus LLC
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25586077"
+  - type: url
+    value: "https://github.com/aborealis/aries-ingress-earthquake-study"
+repository: https://github.com/aborealis/aries-ingress-earthquake-study
+repository-code: https://github.com/aborealis/aries-ingress-earthquake-study
+url: "https://doi.org/10.5281/zenodo.25586077"
+abstract: >-
+  Experimental protocol for a preregistered statistical experiment that
+  tests whether the chart of the Sun's ingress into Aries, built on
+  earthquake-epicentre coordinates, carries information about Mw >= 5.5
+  earthquakes, with the companion code written so far (cleaning of the
+  earthquake catalogue). The protocol is a draft and is not registered
+  yet; the experiment has not been run.
