@@ -1,0 +1,21 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+numpy = "==2.5.5"
+pandas = "==3.1.2"
+scikit-learn = "==1.10.0"
+pyswisseph3 = "==3.2.1"
+matplotlib = "==3.11.2"
+
+[dev-packages]
+ruff = "==0.17.8"
+mypy = "==2.5.0"
+pytest = "==9.2.0"
+pandas-stubs = "==3.1.2.261202"
+pyswisseph3-stubs = "==0.1.0"
+
+[requires]
+python_version = "3.13"

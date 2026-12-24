@@ -1,0 +1,19 @@
+# Byte-code and interpreter caches
+__pycache__/
+*.py[cod]
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+
+# The ISC-GEM catalogue is not stored in the repository (see data/README.md)
+data/*
+!data/README.md

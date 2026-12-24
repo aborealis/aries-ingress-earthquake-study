@@ -1,0 +1,8 @@
+{
+    // Use the mypy installed in the project environment (pipenv install
+    // --dev) instead of the extension's bundled copy, so that the type
+    // stubs (pandas-stubs, pyswisseph3-stubs) resolve exactly as on the
+    // command line. Select that environment as the Python interpreter of
+    // the editor (command "Python: Select Interpreter").
+    "mypy-type-checker.importStrategy": "fromEnvironment"
+}
