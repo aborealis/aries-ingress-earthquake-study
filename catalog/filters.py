@@ -4,10 +4,12 @@ The filters use no quantity estimated from the data, so they are the same
 for every block of years.
 """
 
-import math
 from collections.abc import Callable
 
 import pandas as pd
+
+from catalog.deduplication import keep_best_event_of_each_group
+from catalog.distance import distance_km
 
 MIN_MAGNITUDE = 5.5
 MAX_DEPTH_KM = 300.0
@@ -16,7 +18,6 @@ DUPLICATE_MAX_DISTANCE_KM = 10.0
 DUPLICATE_MAX_TIME = pd.Timedelta(days=1)
 
 INCOMPLETE_RECORD_COLUMNS = ['time', 'latitude', 'longitude', 'magnitude']
-EARTH_RADIUS_KM = 6371.0
 
 
 def keep_magnitude_at_least(
@@ -65,21 +66,15 @@ def drop_duplicates(events: pd.DataFrame) -> pd.DataFrame:
         for earlier in range(later - 1, -1, -1):
             if times[later] - times[earlier] >= DUPLICATE_MAX_TIME.to_timedelta64():
                 break
-            distance = _distance_km(
+            distance = distance_km(
                 latitudes[earlier], longitudes[earlier],
                 latitudes[later], longitudes[later],
             )
             if distance < DUPLICATE_MAX_DISTANCE_KM:
                 _join_groups(group_of_record, earlier, later)
     by_time['group'] = group_of_record
-
-    best_record_first = ['magnitude', 'time', 'event_id']
-    ranked = by_time.sort_values(
-        ['group', *best_record_first],
-        ascending=[True, False, True, True],
-        kind='stable',
-    )
-    return events.loc[ranked.drop_duplicates('group').index]
+    best_records = keep_best_event_of_each_group(by_time, ['group'])
+    return events.loc[best_records.index]
 
 
 def keep_within_latitude_band(
@@ -114,41 +109,11 @@ def apply_fixed_filters(
     return remaining, removed
 
 
-def _distance_km(
-    latitude_1: float, longitude_1: float,
-    latitude_2: float, longitude_2: float,
-) -> float:
-    """Distance between two points on the surface of the Earth."""
-    (
-        latitude_1,
-        longitude_1
-    ) = (
-        math.radians(latitude_1),
-        math.radians(longitude_1)
-    )
-    (
-        latitude_2,
-        longitude_2
-    ) = (
-        math.radians(latitude_2),
-        math.radians(longitude_2)
-    )
-    d_latitude = latitude_2 - latitude_1
-    d_longitude = longitude_2 - longitude_1
-    haversine = (
-        math.sin(d_latitude / 2) ** 2
-        + math.cos(latitude_1) * math.cos(latitude_2)
-        * math.sin(d_longitude / 2) ** 2
-    )
-    central_angle = 2 * math.asin(math.sqrt(haversine))
-    return EARTH_RADIUS_KM * central_angle
-
-
 def _join_groups(group_of_record: list[int], first: int, second: int) -> None:
     """Joins the groups of the records at two positions into one group.
 
-    group_of_record[i] is the position of the earliest record of the group
-    of the record at position i. Both joined groups take the earlier of
+    Here group_of_record[i] is the position of the earliest record of the
+    group of the record at position i. Both joined groups take the earlier of
     their two earliest records as their common record; group_of_record is
     changed in place.
     """

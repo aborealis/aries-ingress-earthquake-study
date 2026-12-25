@@ -9,6 +9,7 @@ pandas = "==3.1.2"
 scikit-learn = "==1.10.0"
 pyswisseph3 = "==3.2.1"
 matplotlib = "==3.11.2"
+tqdm = "==4.70.2"
 
 [dev-packages]
 ruff = "==0.17.8"
@@ -16,6 +17,7 @@ mypy = "==2.5.0"
 pytest = "==9.2.0"
 pandas-stubs = "==3.1.2.261202"
 pyswisseph3-stubs = "==0.1.0"
+types-tqdm = "==4.70.0.20261217"
 
 [requires]
 python_version = "3.13"

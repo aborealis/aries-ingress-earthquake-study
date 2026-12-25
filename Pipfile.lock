@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "dc87c4c72eeaa9b29c051a3d43e965a83c9891f82c12e192399d61834dc9637d"
+            "sha256": "0d228d51ecf335e63376b2f5768f36fc4b47f7dbe3f9c911961189a5a9680e9c"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -843,6 +843,15 @@
             "markers": "python_version >= '3.10'",
             "version": "==3.8.0"
         },
+        "tqdm": {
+            "hashes": [
+                "sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e",
+                "sha256:ade66c02b42aad5b97ae4ac56d6a3811e1bba404be081ae325e95d510f39079c"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==4.70.2"
+        },
         "tzdata": {
             "hashes": [
                 "sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
@@ -1276,6 +1285,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.7'",
             "version": "==0.17.8"
+        },
+        "types-tqdm": {
+            "hashes": [
+                "sha256:c560520282f96731f8f27fa5e11ee33f4a3c5d6f47ca9516acc17437a1f17851",
+                "sha256:e0e5d7afec33c0679397a6bb6719883af64eb6f39916d1c68f7aeb079ecf472d"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==4.70.0.20261217"
         },
         "typing-extensions": {
             "hashes": [

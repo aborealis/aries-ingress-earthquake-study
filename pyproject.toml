@@ -11,10 +11,13 @@ target-version = "py313"
 select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
-# The script inserts the repository root into the list of places where Python
-# looks for modules before importing the project packages, so its imports
+# The scripts insert the repository root into the list of places where Python
+# looks for modules before importing the project packages, so their imports
 # follow a statement (E402).
 "planning/estimate_test_sample_size.py" = ["E402"]
+"planning/estimate_pairs_after_pairing.py" = ["E402"]
+"planning/uneven_use_of_years.py" = ["E402"]
+"planning/false_alarms.py" = ["E402"]
 
 [tool.mypy]
 python_version = "3.13"
