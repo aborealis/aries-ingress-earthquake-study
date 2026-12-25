@@ -1,8 +1,17 @@
 """Tests of planning.false_alarms."""
 
 import numpy as np
+import pytest
 
-from planning.false_alarms import auc, forecast, midranks, p_value
+from planning.false_alarms import (
+    LEVEL,
+    auc,
+    false_alarms,
+    forecast,
+    midranks,
+    permutation_test,
+)
+from tests.pairing import YEARS, random_structure
 
 
 def brute_force_auc(forecasts: np.ndarray, labels: np.ndarray) -> float:
@@ -80,7 +89,8 @@ def test_a_forecast_that_separates_the_classes_is_significant() -> None:
     unchanged = int((exchanges == 0).all(axis=1).sum())
     generator = np.random.default_rng(2)
 
-    p = p_value(midranks(forecasts), labels, locations, permutations, generator)
+    p, _ = permutation_test(
+        midranks(forecasts), labels, locations, permutations, generator)
 
     assert p == (1 + unchanged) / (permutations + 1)
     assert p < 0.025
@@ -94,7 +104,8 @@ def test_a_forecast_without_any_link_is_not_significant() -> None:
     labels = np.array([1, 0] * 6)
     locations = np.repeat(np.arange(6), 2)
 
-    p = p_value(midranks(forecasts), labels, locations, 2000, generator)
+    p, _ = permutation_test(
+        midranks(forecasts), labels, locations, 2000, generator)
 
     assert 0.1 < p < 0.9
 
@@ -108,10 +119,34 @@ def test_the_p_value_counts_the_permutations_that_reach_the_observed_auc() -> No
     permutations = 500
     generator = np.random.default_rng(4)
 
-    p = p_value(ranks, labels, locations, permutations, generator)
+    p, ceiling = permutation_test(
+        ranks, labels, locations, permutations, generator)
 
     generator = np.random.default_rng(4)
     exchanges = generator.integers(0, 2, size=(permutations, 3))
-    reached = sum(auc(ranks, labels ^ exchange[locations]) >= auc(ranks, labels)
-                  for exchange in exchanges)
+    permuted = [auc(ranks, labels ^ exchange[locations]) for exchange in exchanges]
+    reached = sum(value >= auc(ranks, labels) for value in permuted)
     assert p == (1 + reached) / (permutations + 1)
+    # The AUC reached by LEVEL of the permutations is their quantile.
+    assert ceiling == pytest.approx(np.quantile(permuted, 1 - LEVEL))
+
+
+def test_a_forecast_that_reads_the_year_alone_never_rejects_on_chains() -> None:
+    # Every year is as often a quiet year as the year of an event, so the AUC
+    # of a forecast that depends on the year alone is exactly one half in
+    # every experiment: the middle of the permutations, never their tail.
+    # With the pairs drawn at random, one event at a time, the years are used
+    # unevenly and the test rejects.
+    candidates, cells, years_of_events = random_structure(np.random.default_rng(7))
+    experiments, permutations = 40, 200
+
+    chains = false_alarms(
+        candidates, cells, years_of_events, YEARS, (1.0,), experiments, permutations,
+        np.random.default_rng(1), composed_by_chains=True)
+    at_random = false_alarms(
+        candidates, cells, years_of_events, YEARS, (1.0,), experiments,
+        permutations, np.random.default_rng(1), composed_by_chains=False)
+
+    assert chains[0][0] == 0.0
+    assert chains[0][1] > 0.5
+    assert at_random[0][0] > 0.0

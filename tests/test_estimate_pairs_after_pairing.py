@@ -10,7 +10,6 @@ from catalog.distance import distance_km
 from catalog.geo_grid import add_cell_centers
 from planning.estimate_pairs_after_pairing import (
     RADIUS_KM,
-    Cell,
     candidates_of_block,
     compose_pairs,
     has_shock_within,
@@ -22,6 +21,7 @@ from planning.estimate_pairs_after_pairing import (
 )
 from tests.cells import CELL_A, CELL_B, CELL_C, CELL_D
 from tests.events import EventRow, make_events
+from tests.pairing import YEARS, random_structure
 
 POINT_DEPTH = 10.0
 FIRST_YEAR, LAST_YEAR = 2014, 2021
@@ -214,20 +214,7 @@ def test_every_run_keeps_the_rules_of_the_pairs() -> None:
     # On a random structure of events: every quiet year is admissible, a
     # year of a cell is taken by one event, and every year is a quiet year
     # as often as it is the year of an event.
-    generator = np.random.default_rng(7)
-    years = list(range(2014, 2022))
-    cells: list[Cell] = []
-    years_of_events: list[int] = []
-    candidates: list[list[int]] = []
-    for k in range(400):
-        cell = (float(2 * k % 90), float(3 * k % 180))
-        year = int(generator.choice(years))
-        options = [other for other in years
-                   if other != year and abs(other - year) <= 3
-                   and generator.random() < 0.5]
-        cells.append(cell)
-        years_of_events.append(year)
-        candidates.append(options)
+    candidates, cells, years_of_events = random_structure(np.random.default_rng(7))
 
     for run in range(5):
         quiet = pairs_of_block(candidates, cells, years_of_events, run)
@@ -236,6 +223,6 @@ def test_every_run_keeps_the_rules_of_the_pairs() -> None:
         taken = [(cells[i], quiet[i]) for i in kept]
         assert len(set(taken)) == len(taken)
         as_event = [sum(1 for i in kept if years_of_events[i] == year)
-                    for year in years]
-        as_quiet = [sum(1 for i in kept if quiet[i] == year) for year in years]
+                    for year in YEARS]
+        as_quiet = [sum(1 for i in kept if quiet[i] == year) for year in YEARS]
         assert as_event == as_quiet

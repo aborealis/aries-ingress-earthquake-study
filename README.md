@@ -29,7 +29,9 @@ about 1,000 of the 1,666 candidates of the test block stay in a pair.
 `uneven_use_of_years` shows why the pairs are composed by chains: when every
 event takes a quiet year at random, one event at a time, the years are used
 unevenly (article 2.2.5). `false_alarms` estimates how often the
-permutation test gives a false alarm in that case (article 2.2.5).
+permutation test gives a false alarm in that case (article 2.2.5) and when
+the pairs are composed by chains; in the second table it also gives the AUC
+from which the test rejects (article 4.1.1).
 
 All three are provisional. Declustering is not written yet, so every event
 that passed the filters is taken as closing a year, and the estimates are to

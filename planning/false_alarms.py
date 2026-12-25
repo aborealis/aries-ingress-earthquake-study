@@ -1,10 +1,11 @@
 """Estimates how often the permutation test gives a false alarm when the pairs of
-the test block are composed one event at a time, without balance (article 2.2.5).
+the test block are composed one event at a time, without balance (article 2.2.5),
+and when they are composed by the rule of chains (article 4.1.1).
 
-The pairs are drawn at random, as in uneven_use_of_years. The forecast of the
-model for a chart is the sum of two parts: one common to all charts of its
-year and one random part of its own. The share of the common part in the
-spread of the forecast is given: 1 means that the forecast depends on the
+The forecast of the model for a chart is the sum of two parts: one common to
+all charts of its year and one random part of its own. The share of the common
+part in the spread of the forecast is given: 1 means that the forecast depends
+on the year alone, 0 that it does not depend on the year at all.
 year alone, 0 that it does not depend on the year at all.
 
 There is no astrological link in the estimate, so every rejection of the test
@@ -15,14 +16,21 @@ The test rejects when the share of the permutations that reach the observed
 AUC, with the correction of one, is below LEVEL. LEVEL is the level of 2.5 %
 of article 5.1, which follows from the correction of Bonferroni for two models.
 
+Two tables are made. In the first the pairs are drawn at random, one event at
+a time, as in uneven_use_of_years, EXPERIMENTS times for each share. In the
+second they are composed by the rule of chains of article 2.2.7 in
+CHAIN_EXPERIMENTS experiments; one composition serves all the shares, since
+it does not depend on them. The second table also gives the AUC reached by
+LEVEL of the permutations: the test rejects from about that AUC on.
+
 The estimate is provisional in the same way as the uneven use of years:
 every event that passed the filters is taken as closing a year.
 
 Usage: python planning/false_alarms.py
 
 The catalog file is the constant CATALOG of estimate_pairs_after_pairing; the
-numbers of experiments and permutations are the constants EXPERIMENTS and
-PERMUTATIONS.
+numbers of experiments and permutations are the constants EXPERIMENTS,
+CHAIN_EXPERIMENTS and PERMUTATIONS.
 """
 
 import sys
@@ -36,7 +44,7 @@ from tqdm import tqdm
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from planning.estimate_pairs_after_pairing import Cell
+from planning.estimate_pairs_after_pairing import Cell, pairs_of_block
 from planning.uneven_use_of_years import (
     FIRST_YEAR,
     LAST_YEAR,
@@ -48,6 +56,7 @@ from planning.uneven_use_of_years import (
 LEVEL = 0.025
 SHARES: tuple[float, ...] = (0.01, 0.03, 0.05, 0.1, 0.2, 0.35, 0.5, 1.0)
 EXPERIMENTS = 1000
+CHAIN_EXPERIMENTS = 4000
 PERMUTATIONS = 1000
 
 
@@ -173,18 +182,26 @@ def auc_from_rank_sums(
     return (sums_of_ranks - positives * (positives + 1) / 2) / (positives * negatives)
 
 
-def p_value(
+def permutation_test(
     ranks: np.ndarray,
     labels: np.ndarray,
     locations: np.ndarray,
     permutations: int,
     generator: np.random.Generator,
-) -> float:
-    """The p-value of the permutation test by locations.
+) -> tuple[
+    float,  # the p-value: the share of the permutations that reach the observed AUC
+    float   # the AUC reached by LEVEL of the permutations
+]:
+    """The p-value of the test by locations and the AUC from which it rejects.
 
     In each permutation the labels of all the examples of a location are
     exchanged together. The array locations gives the location of each
     example as a number from 0 on.
+
+    The AUC reached by LEVEL of the permutations is their quantile of the
+    order 1 - LEVEL: LEVEL of the permutations have an AUC this high or
+    higher. The observed AUC must stand above it for the p-value to fall
+    below LEVEL.
     """
     observed = auc(ranks, labels)
     positives = int(labels.sum())
@@ -198,32 +215,53 @@ def p_value(
     # all the permutations is one product of a matrix by a vector.
     exchanged = auc_from_rank_sums(
         exchanged_labels @ ranks, positives, negatives)
-    return (1 + int(np.count_nonzero(exchanged >= observed))) / (permutations + 1)
+    reached = int(np.count_nonzero(exchanged >= observed))
+    return ((reached + 1) / (permutations + 1),
+            float(np.quantile(exchanged, 1 - LEVEL)))
 
 
-def false_alarm_rate(
+def false_alarms(
     candidates: list[list[int]],
     cells: list[Cell],
     years_of_events: list[int],
     years: list[int],
-    share: float,
+    shares: tuple[float, ...],
     experiments: int,
     permutations: int,
     generator: np.random.Generator,
-) -> float:
-    """The share of the experiments in which the test rejects although there is no link.
+    composed_by_chains: bool,
+) -> list[tuple[
+    float,  # the share of the experiments in which the test rejects without a link
+    float   # the mean AUC, over the experiments, that LEVEL of the permutations reach
+]]:
+    """The false alarms of the test for each share of the part common to a year.
 
     The arguments candidates, cells and years_of_events describe the events of
-    the block as in estimate_pairs_after_pairing; share is the part of the
-    forecast common to all charts of a year. The progress bar carries the
-    share of the common part as its label.
+    the block as in estimate_pairs_after_pairing. One experiment is one
+    composition of the pairs and, for each share, a forecast of the model and
+    its test; the list returned stands in the order of shares. The progress
+    bar shows the experiments.
+
+    The pairs are composed in one of two ways. With composed_by_chains they
+    follow the rule of chains of article 2.2.7, and the number of the
+    experiment is the run of the random data (article 2.2.8). Otherwise every
+    event takes a free year at random, one event at a time, as in
+    uneven_use_of_years: the pairs stand without balance by years, as in
+    article 2.2.5.
     """
     code = {cell: k for k, cell in enumerate(sorted(set(cells)))}
     location_of = np.array([code[cell] for cell in cells])
-    rejected = 0
-    for _ in tqdm(range(experiments), desc=f'common part {share:.2f}'):
-        quiet = draw_pairs_at_random(
-            candidates, cells, years_of_events, generator)
+    label = ('pairs composed by chains' if composed_by_chains
+             else f'common part {shares[0]:.2f}')
+    alarms = [0 for _ in shares]
+    ceilings = [0.0 for _ in shares]
+    for experiment in tqdm(range(experiments), desc=label):
+        if composed_by_chains:
+            quiet = pairs_of_block(
+                candidates, cells, years_of_events, experiment)
+        else:
+            quiet = draw_pairs_at_random(
+                candidates, cells, years_of_events, generator)
         # The pairs that were composed: each event with the quiet year it got.
         pairs = [(k, year) for k, year in enumerate(quiet) if year is not None]
         events = [k for k, _ in pairs]
@@ -239,25 +277,30 @@ def false_alarm_rate(
             [years_of_events[k] for k in events]
             + quiet_years, dtype=np.int64
         )
-        ranks = midranks(forecast(share, years, years_of_examples, generator))
-        rejected += p_value(
-            ranks, labels, locations,
-            permutations, generator
-        ) < LEVEL
-    return rejected / experiments
+        for place, share in enumerate(shares):
+            ranks = midranks(forecast(share, years, years_of_examples, generator))
+            p_value, ceiling = permutation_test(
+                ranks, labels, locations, permutations, generator)
+            alarms[place] += p_value < LEVEL
+            ceilings[place] += ceiling
+    return [(alarm / experiments, ceiling / experiments)
+            for alarm, ceiling in zip(alarms, ceilings, strict=True)]
 
 
 def main() -> None:
     candidates, cells, years_of_events = candidates_of_test_block()
     years = list(range(FIRST_YEAR, LAST_YEAR + 1))
 
+    # The first table is made as when it was first published: one share at a
+    # time, with a new generator for each.
     rates: list[float] = []
     for share in SHARES:
         generator = np.random.default_rng(SEED)
-        rates.append(false_alarm_rate(
-            candidates, cells, years_of_events, years,
-            share, EXPERIMENTS, PERMUTATIONS, generator
-        ))
+        # One share was asked for, so one result came back.
+        (rate, _), = false_alarms(
+            candidates, cells, years_of_events, years, (share,),
+            EXPERIMENTS, PERMUTATIONS, generator, composed_by_chains=False)
+        rates.append(rate)
 
     print()
     print(f'False alarms of the permutation test in {EXPERIMENTS} experiments, '
@@ -265,6 +308,20 @@ def main() -> None:
     print('Part of the forecast common to all charts of a year   False alarms')
     for share, rate in zip(SHARES, rates, strict=True):
         print(f'{100 * share:>51.0f} %  {100 * rate:>12.1f} %')
+
+    generator = np.random.default_rng(SEED)
+    chains = false_alarms(
+        candidates, cells, years_of_events, years, SHARES,
+        CHAIN_EXPERIMENTS, PERMUTATIONS, generator, composed_by_chains=True)
+
+    print()
+    print(f'The pairs composed by the rule of chains: false alarms in '
+          f'{CHAIN_EXPERIMENTS} experiments, {PERMUTATIONS} permutations each; '
+          f'the norm is {100 * LEVEL:.1f} %:')
+    print('Part of the forecast common to all charts of a year   False alarms   '
+          f'AUC reached by {100 * LEVEL:.1f} % of the permutations')
+    for share, (rate, ceiling) in zip(SHARES, chains, strict=True):
+        print(f'{100 * share:>51.0f} %  {100 * rate:>12.1f} %   {ceiling:>8.3f}')
 
 
 if __name__ == '__main__':
