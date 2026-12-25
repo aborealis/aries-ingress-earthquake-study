@@ -1,6 +1,6 @@
 \section{Abstract}\label{abstract}
 
-This article describes a preregistered statistical experiment designed to determine whether the positions of the planets in the Solar System, as observed from a specified location on Earth at the time of the spring equinox, can be used to distinguish years with major earthquakes from relatively quiet years at the same location. The analysis is conducted on a predefined test dataset covering the period 2014--2021.
+This article describes a statistical experiment whose methodology is fixed in advance and whose purpose is to determine whether the positions of the planets in the Solar System, as observed from a specified location on Earth at the time of the spring equinox, can be used to distinguish years with major earthquakes from relatively quiet years at the same location. The analysis is conducted on a predefined test dataset covering the period 2014--2021.
 
 The underlying hypothesis is an astrological one: a chart of the Sun\textquotesingle s ingress into 0° Aries, calculated for specific geographical coordinates, may contain information about whether an earthquake will occur at that location during the corresponding astronomical year.
 
@@ -88,7 +88,7 @@ Before conducting the experiment, we specify and fix the following elements in a
 \item
   The set of astrological features to be encoded.
 \item
-  The weights of the examples in the calculation of AUC.
+  The rule for composing the pairs, with the balance by years.
 \item
   The procedure for removing temporal confounding.
 \item
@@ -236,7 +236,7 @@ As is generally the case in machine learning, the largest share of the work is d
 
 \subsubsection{2.1.1. Source of Raw Data}\label{source-of-raw-data}
 
-For this study, we use **ISC-GEM version 13.0 (2026)\} \citep{digiacomo2018,iscgem}, a global earthquake catalogue in which event magnitudes are expressed on a unified \(M_w\) scale. We select events that occurred during the astronomical (rather than calendar) years from 1960 through 2021 inclusive. The catalogue must extend through the spring equinox, approximately 20 March 2022, so that the final astronomical year is fully covered. Events occurring after the 2022 Aries ingress are not included in the dataset.
+For this study, we use \textbf{ISC-GEM version 13.0 (2026)} \citep{digiacomo2018,iscgem}, a global earthquake catalogue in which event magnitudes are expressed on a unified \(M_w\) scale. We select events that occurred during the astronomical (rather than calendar) years from 1960 through 2021 inclusive. The catalogue must extend through the spring equinox, approximately 20 March 2022, so that the final astronomical year is fully covered. Events occurring after the 2022 Aries ingress are not included in the dataset.
 
 An astronomical year \(Y\) runs from the moment the Sun enters Aries in year \(Y\) to the moment it enters Aries in year \(Y+1\). An event is assigned to the year whose Aries ingress immediately preceded it. For example, an earthquake on 20 January 2019 belongs to the astronomical year 2018.
 
@@ -430,6 +430,7 @@ The 2° cell size (approximately 200 km at mid-latitudes) is a compromise select
 
 \textbf{How much does the Aries ingress chart change within a cell?} In a 2° × 2° cell, two earthquakes can differ in latitude by up to 2° and in longitude by up to 2°. The Ascendants in the Aries ingress charts calculated for these points will not coincide. A difference of 2° in latitude changes the angle at which the ecliptic meets the horizon. A difference of 2° in longitude changes the local sidereal time at the ingress by about eight minutes. The Ascendant depends on both, and the size of its shift also depends on the rising sign. When summer signs are rising (Cancer--Sagittarius in the Northern Hemisphere), the ecliptic intersects the horizon steeply, and the shift in the Ascendant resulting from a change in latitude is small. When winter signs are rising (Capricorn--Gemini), the ecliptic lies closest to the horizon, and the shift is greatest. Estimates of the variation of the Ascendant within a cell (median and maximum over all cell positions) are given below. The second column gives the shift caused by a change of latitude alone; the third column gives the shift across the whole cell, when latitude and longitude both change:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -502,6 +503,8 @@ This procedure is called \emph{matching}.
 
 To determine whether a year was quiet, we draw a circle with a radius of 200 km centred on cell \(L\) and look for an astronomical year \(Y'\) during which no mainshock with \(M_w\geq5.5\) was recorded within that circle.
 
+A year is considered quiet by its mainshocks. If in year \(Y'\) there were only aftershocks of earlier mainshocks within the circle, the year is quiet all the same: an aftershock is not an event but a consequence of its own mainshock (Section 2.1.3).
+
 It is important to distinguish between the following:
 
 \begin{itemize}
@@ -518,6 +521,7 @@ In other words, the cell identifies the location of the event, while the radius 
 
 We divide the data according to the year \(Y\) of the main event into training, validation, and test blocks, with a temporal gap between the training and test periods. For final training, the training and validation blocks are combined into a single full training block:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2159}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6818}}
@@ -567,7 +571,7 @@ This restriction is essential. If, for example, we assigned 1990 as the quiet (c
 
 Recall that some astrological features change slowly and almost monotonically from one decade to the next---for example, the relative positions of the slow-moving planets Jupiter and Saturn. These positions can be used to reconstruct the year of a chart with considerable accuracy, so such features effectively serve as time indicators. The model could distinguish 2019 from 1990 by detecting a correlation between slowly and monotonically changing features and the monotonic increase in the number of recorded earthquakes, and could mistakenly interpret this correlation as a genuine astrological relationship. The reason is that the number of recorded earthquakes increases monotonically over time not because of astrological factors, but simply because recording accuracy improves and the number of seismic stations increases. Slowly changing features may therefore happen to correlate with this increase. A three-year window greatly reduces this temporal confounding, although it does not eliminate it completely: the years within a pair can differ by no more than three years, and the number of recorded earthquakes changes relatively little over such a short period.
 
-To eliminate temporal confounding completely, we apply a procedure called \emph{calendar correction}, which is described in Section 2.3.10.
+To eliminate temporal confounding, we apply a procedure called \emph{calendar correction}, which is described in Section 2.3.10.
 
 The same three-year window is used for the training, validation, full training, and test blocks.
 
@@ -581,46 +585,270 @@ S(L,Y)=\left\{Y':
 Y'\in B(Y), \\
 |Y-Y'|\leq3, \\
 Y'\neq Y, \\
-n_{200}(L,Y')=0, \\
-Y'\notin Y'_\text{used}
+n_{200}(L,Y')=0
 \end{array}
-\right\}
+\right.
 \]
 
-The first three conditions mean that the control year must be selected from the same data block, must be no more than three years away from the main event year, and must not be the event year itself. The fourth condition means that \(n_{200}(L,Y')\)---the number of mainshocks with \(M_w\geq5.5\) within a 200 km radius of the centre of cell \(L\)---must equal zero in year \(Y'\). In other words, the year must be quiet, as described in Section 2.2.1.
+The first three conditions mean that the control year is selected from the same data block, is no more than three years away from the year of the main event, and does not coincide with it. The fourth means that \(n_{200}(L,Y')\)---the number of mainshocks with \(M_w\geq5.5\) within the 200 km circle around the centre of cell \(L\)---is zero in year \(Y'\): such a year is quiet (as we described in Section 2.2.1).
 
-The fifth condition is new: it means that the quiet year \(Y'\) at the same location \(L\) must not already have been used as a control year for another active year \(Y\) during the same data-processing stage.
+If the set \(S(L,Y)\) is empty, the event is simply excluded: we do not widen the 3-year time window or move to another data block in an attempt to retain the observation.
 
-Why is this necessary? A negative example for a given location is a single ingress chart, that is, a single set of features. If it could be assigned to several positive examples, the same feature vector with label \(y=0\) would appear in the training data multiple times. The equality between the numbers of positive and negative examples would then be violated. For example, three mainshocks at a location might be matched with three copies of the same quiet-year chart rather than with charts from three different quiet years. During training and AUC calculation, each example\textquotesingle s feature vector is processed separately. Consequently, a quiet year assigned to several events would receive greater weight. This would occur most often in the most active regions, where there are many mainshocks but few quiet years, making the results particularly dependent on a small number of repeated negative examples. Therefore, an event for which no unused quiet year remains is excluded rather than matched with a control year that has already been assigned.
+A quiet year of a cell is given to one event only. Why is this necessary? A negative example for a given location is a single ingress chart, that is, a single set of features. If it could be assigned to several positive examples, the same feature vector with label \(y=0\) would appear in the training data several times. The equality between the numbers of positive and negative examples would be violated: for example, three mainshocks at a location would face three copies of the same quiet chart rather than three different quiet years. During training and in the calculation of the AUC, each feature vector of an example is read separately, so a quiet year given to several events would also carry greater weight. This would happen most often in the most active regions, where there are many mainshocks and few quiet years, and the result would depend particularly strongly on a few repeated negative examples. Therefore, an event for which no free quiet year remains is excluded rather than matched with a year that is already taken.
 
-The set \(Y'_\text{used}\) is populated as negative examples are selected and is reset at the beginning of each stage. The order of the stages is described in the next section. Thus, the same quiet-year example \((L,Y',y=0)\) cannot be assigned to two main events during a single stage.
+Since the quiet year is taken from the same data block, the negative example \((L,Y',y=0)\) always belongs to the same block \(B(Y)\) as its positive example \((L,Y,y=1)\).
 
-Formally, this rule applies within each stage. However, since the data blocks used in a given stage do not overlap in time, in practice it means that a negative example \((L,Y',y=0)\) is assigned to exactly one positive example \((L,Y,y=1)\) from the same data block \(B(Y)\).
-
-If several candidates belong to the set \(S(L,Y)\), a quiet year is selected randomly, with equal probability for each candidate (see Section 2.2.6 below). If the set \(S(L,Y)\) is empty, the event is simply excluded. We do not widen the 3-year time window or move to another data block in an attempt to retain the observation.
-
-\subsubsection{2.2.5. Deterministic Processing Order}\label{deterministic-processing-order}
+The pairs are composed anew at each stage:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  During the model-tuning stage, the set \(Y'_\text{used}\) is initially empty. We then select negative examples for all the data in the training block, followed by the validation block. The test block is not used.
+  During the tuning of the models, the pairs are composed for all the data of the training block, and then of the validation block. The test block is not used.
 \item
-  After the hyperparameters have been fixed, the set \(Y'_\text{used}\) is reset, and we reconstruct the pairs for the full training block first and then for the test block.
+  After the hyperparameters have been fixed, the pairs are composed anew: for the data of the full training block, and then for the data of the test block.
 \end{enumerate}
 
-Within each block, main events are processed in a fixed order: first by ascending event year, then by location code, and finally by event identifier \texttt{event\_id}. The location code is an integer uniquely calculated from the cell coordinates; the calculation is described in Section 2.2.6.
+How exactly the pairs of one block are composed is told in the following sections.
 
-The order matters: an earlier event may occupy a year that would otherwise have been assigned to a later event. Therefore, we fix not only the initial value of the random-number generator but also the entire sequence of operations.
+\subsubsection{2.2.5. Imbalance of Pairs by Year}\label{imbalance-of-pairs-by-year}
 
-\subsubsection{2.2.6. Technical Note on Reproducibility}\label{technical-note-on-reproducibility}
+The sample of pairs is balanced in the number of positive and negative examples. But if the quiet year of every event is chosen, even purely at random, within the time window, the examples are distributed unevenly over the years.
 
-If several eligible quiet years are available for a main event within the 3-year time window, we select one year \(Y'\) at random, with equal probability for each candidate. If, instead of random selection, we used a rule such as "always choose the earliest available year", quiet years would systematically precede the main events. Randomly selecting \(Y'\) from \(S(L,Y)\) avoids this systematic shift. However, the random selection must be reproducible, since the entire experiment must be unambiguously reproducible: repeating the calculation on the same data must yield exactly the same quiet year.
+The reason is that the quiet year must lie in the same data block as the year of the mainshock. Take the test block, for example. The year 2014 can become the quiet year only for events of 2015--2017: only their windows cover 2014. The year 2017 can be quiet for events of six years: 2014--2016 and 2018--2020. Therefore, a year at the edge of the block serves as a quiet year far less often than a year in the middle. This creates an imbalance between the numbers of negative and positive examples within one block.
 
-For this purpose, we use a random number generator (RNG): a program that produces a sequence of numbers that appears random. In fact, the sequence is fully determined by a single initial value, known in programming as the seed. If the generator is run again with the same seed, it produces the same sequence and therefore the same selection of \(Y'\) from \(S(L,Y)\).
+Below is the result of a numerical calculation on the catalogue data: it shows how the imbalance between the numbers of positive and negative examples of each year arises. In the calculation, the random choice of quiet years over the whole data block was repeated 300 times, before declustering. The table gives the mean number, over the 300 runs, of positive examples (mainshock year) and negative examples (quiet year) for each year of the test block:
 
-The initial seed is constructed from three values:
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.2985}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1045}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2014
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2015
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2016
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2017
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2018
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2019
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2020
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2021
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+TOTAL
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Positive examples (mainshock year) & 146 & 130 & 140 & 128 & 144 & 113 & 118 & 94 & 1 014 \\
+Negative examples (quiet year) & 79 & 123 & 136 & 163 & 152 & 144 & 115 & 102 & 1 014 \\
+\end{longtable}
+
+The year 2014 was the mainshock year in 146 pairs and the quiet year in only 79. The year 2017 is the opposite: 128 against 163. The total is rounded: the exact mean is 1,013.9 in each row, so the sum of the rounded numbers of the first row is one less. The code of this numerical calculation is in the repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} (Section 6.2; the calculation is made by the script \texttt{uneven\_use\_of\_years.py}).
+
+\textbf{Why such an imbalance of the examples of each year is dangerous.} Suppose there is a model that has not captured any astrological relationship but, by pure chance (for example, because of a peculiarity of the training sample), gives the charts of one year---call it year \(A\)---a higher probability of an earthquake than to all the others.
+
+In the pairs where year \(A\) is the mainshock year, such a model guesses the earthquake correctly; in the pairs where year \(A\) is the quiet year, the model is wrong. If there are 100 and 50 such pairs, respectively, the model guesses correctly 100 times and is wrong only 50 times. It looks as if the model had found a weak relationship, although the matter is only in the composition of the sample.
+
+\textbf{Can such a situation occur with our encoding of the chart?} The features are encoded through the houses of the chart, and the houses depend on the location, so the charts of one year differ between locations. It follows that the model cannot recognise year \(A\) and overestimate the probability of earthquakes in that year in all locations at once. But this is true only in part: the celestial state of a planet (Section 2.3.4) depends only on the year and enters the features of every location, merely in different ways---somewhere through its position in a house, somewhere through an aspect to a cusp. Therefore, the forecast of a model, which depends mainly on the particular chart, can still have a small part common to all the charts of that year.
+
+The danger that a model inclined to overestimate the significance of year \(A\) will after all overestimate it against the other years depends on how large the part of the forecast common to all the charts is. The table below shows how the share of false alarms of the permutation test grows (an AUC above 0.5 is considered non-random, that is, obtained with a probability below 2.5\% on completely random data) as the component of the forecast common to all the examples grows.
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part of the forecast common to all examples of one year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+False alarms of the test
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1\% & 1.7\% \\
+3\% & 2.3\% \\
+5\% & 2.8\% \\
+10\% & 3.7\% \\
+20\% & 5.0\% \\
+35\% & 7.0\% \\
+50\% & 8.8\% \\
+100\% & 14.8\% \\
+\end{longtable}
+
+The norm of false alarms here is 2.5\%: it is the level of statistical significance with the Bonferroni correction (Section 5.1). While the common part of the forecast is small, the permutation test errs on random data within the norm. But the larger the common part, the more often the test finds a relationship on random data where there is none. The table was obtained by a calculation on the structure of the test block before declustering, 1000 simulations per row; it is an estimate of the order of magnitude, not exact values. The code of this calculation is in the repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} (Section 6.2; the calculation is made by the script \texttt{false\_alarms.py}).
+
+\textbf{Balancing.} To remove this imbalance between positive and negative examples in each year, we compose the pairs in chains (Section 2.2.6). By design, there is no imbalance in the number of examples here: in each year the numbers of positive and negative examples are equal.
+
+\subsubsection{2.2.6. Chain of Events}\label{chain-of-events}
+
+If for every event of cell \(L\) the quiet year is chosen at random from the set \(S(L,Y)\), one can choose a quiet year for which another event of the same cell competes. Meanwhile, the set \(S(L,Y)\) can still contain free candidates that nobody claims. Therefore, the random choice of a quiet year for one event, without regard to the other events that claim that quiet year, leads to losses: some events of cell \(L\) remain without a pair at all, and many quiet years of the same cell remain unused.
+
+The pairs are composed not one event at a time, but in small groups, which we call \emph{chains}: this is how the balance by years is kept (Section 2.2.5).
+
+A \emph{chain} is several events \textbf{from different geographical cells} that take quiet years from one another in a circle: the first event takes as its quiet year the year of the second event, the second one the year of the third, and so on, and the last event takes the year of the first.
+
+A chain of two events is an exchange of years:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Event & Mainshock year & Quiet year \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A & 2015 & 2016 \\
+B & 2016 & 2015 \\
+\end{longtable}
+
+Event A occurred in 2015 and takes 2016 as its quiet year; event B occurred in 2016 and takes 2015 as its quiet year.
+
+In a chain of three events the years go in a circle:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Event & Mainshock year & Quiet year \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A & 2015 & 2016 \\
+B & 2016 & 2017 \\
+C & 2017 & 2015 \\
+\end{longtable}
+
+Neighbouring events of a chain \textbf{always belong to different locations}: the year of the second event in cell \(L_B\) was quiet for the first one in cell \(L_A\). A chain does not remove the competition for one and the same quiet year within one location. It only restores the balance of negative and positive events by years for the whole surface.
+
+A chain has two properties, for the sake of which the pairs are composed in exactly this way.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Balance by years.} Within a chain, every year stands in the "Quiet year" column as many times as in the "Mainshock year" column. Therefore, over all the chains together, every year of the block serves as a quiet year exactly as many times as it was a mainshock year (at different locations). This removes the danger described above: even if a model that cannot make forecasts, by pure chance, starts to prefer year \(A\) as more likely for earthquakes in all locations, its AUC remains equal to 0.5---the structure of the data in the matching of pairs cannot cause false positive results of the experiment.
+\item
+  \textbf{Pairs are counted by events.} Every event of a chain together with its quiet year forms a pair---one positive and one negative example. A chain of two events gives two pairs, of three---three.
+\end{itemize}
+
+\subsubsection{2.2.7. The Rule for Composing Pairs}\label{the-rule-for-composing-pairs}
+
+The composing of the pairs remains random, but reproducible.
+
+\begin{itemize}
+\tightlist
+\item
+  Randomness is required by the protocol, so that there is no system in the composing of pairs of positive and negative examples; otherwise the quiet years would turn out systematically earlier or later than the years of the mainshocks, and the model could mistake the flow of time for an astrological relationship.
+\item
+  Reproducibility is needed so that a repeated calculation on the same data gives the same pairs.
+\end{itemize}
+
+For this, every event has its random data in advance, which can be reproduced:
+
+\begin{itemize}
+\tightlist
+\item
+  the \emph{queue number}---a random number from 0 to 1; the smaller it is, the earlier the event comes in the queue for receiving a negative example;
+\item
+  the \emph{sequence of candidate quiet years} for each event---the years of the set \(S(L,Y)\), written out in a random order.
+\end{itemize}
+
+We show the rule on an example. Let there be four events in different locations, each with two candidate quiet years:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Event & Mainshock year & Sequence of candidates & Queue number \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+B & 2016 & 2015, 2017 & 0.12 \\
+D & 2017 & 2016, 2015 & 0.33 \\
+C & 2016 & 2017, 2015 & 0.55 \\
+A & 2015 & 2017, 2016 & 0.71 \\
+\end{longtable}
+
+The pairs in each data block are composed as follows:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  One chain includes several events from different locations that share quiet years with one another. The events enter the chain in the order of their queue numbers, from the smallest to the largest.
+
+  \textbf{On the example.} The first to enter the chain of events is B---it has the smallest number.
+\item
+  The event that started the chain is matched with the first free year of its sequence of candidates. A free year is one that no event of that location has yet been matched with. For the time being this pair is provisional: if the chain does not come together, the pair falls apart. If there is no free year left in the sequence of candidates of the event, the event is excluded from the sample.
+
+  \textbf{On the example.} Event B is matched with the year 2015 in location \(L_B\) as the quiet one---it is the first year in the sequence belonging to event B.
+\item
+  Next, in each chain we consider the events that are still unpaired, whose mainshock year equals the quiet year just taken, and that have at least one free year in the sequence of candidates (in our example the event of 2015 without a pair is only A). Three cases are possible here:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    among these events there are those that can be matched with the year the chain started with (in our example the year the chain started with is 2016; it is in the sequence of candidates of event A, and no event of its location \(L_A\) has yet been matched with that year). If there are several such events, the one with the smallest queue number is taken. In this case the chain closes: the quiet year of the last event of the chain coincides with the year of its first event. In our example the chain has closed, and all the pairs in it are composed: event B is matched with the year of event A, and event A with the year of event B.
+  \item
+    if there are no such events, the chain cannot close yet. In this case one of these events with the smallest queue number is taken and added to the chain. This event is matched with the first free year of its sequence of candidates, as in point 2, and point 3 is repeated for it in search of an event that closes the chain;
+  \item
+    if there are no more unpaired events of that year that could be added to the chain, the chain dissolves, all the provisional pairs of this chain fall apart, and the event with which it started is excluded. This case is shown below, after the example.
+  \end{itemize}
+\item
+  Thus one chain grows until it closes or dissolves. After that the next one begins: steps 1--3 are repeated while there remain events without a pair that have a free year.
+
+  \textbf{On the example.} After the chain of events A and B has been composed, at the next iteration at step 1, in the order of the queue, event D opens a new chain. At step 2 event D is matched with the quiet year 2016. At step 3 the only unpaired event of 2016 is C (event B is already in a pair by that moment). Event C can be matched with the year the chain started with, 2017, and is matched with it. The chain has closed and the pairs are composed: event D is matched with the year of event C, and event C with the year of event D. No events without a pair remain in the table; the rule stops.
+\end{enumerate}
+
+You see that in the example all four events turned out paired. On the one hand, every event in cell \(L\) received its control example at random from the set \(S(L, Y)\). On the other hand, the count by years is even: 2015 is the mainshock year for A and the quiet year for B; 2016 is the mainshock year for B and C, the quiet year for A and D; 2017 is the mainshock year for D and the quiet year for C. Every year has as many positive examples as negative ones---exactly what we were after.
+
+\textbf{An example of how a chain dissolves.} Let, in the same example, the same candidates of event D fall into another random sequence: first comes the year 2015, then 2016. The first chain is composed in the same way: events A and B form the first closed chain. At the next iteration event D opens a new chain, but now at step 2 event D is matched with the year 2015. But by that moment no unpaired events of 2015 remain: event A is already in a pair and is not considered. The third case of point 3 comes into play: the chain dissolves, the pair of D with 2015 falls apart, D is excluded. The next iteration makes event C the beginning of a new chain: at step 2 event C is matched with the year 2017---the first year in its sequence. But no unpaired events of 2017 remain either: event D is already excluded. The chain dissolves, event C is also excluded. Two pairs of examples remain: A and B.
+
+The events that remain without a pair are excluded---as before, we do not change the sequence of candidates within the time window, do not widen the time window itself, and do not borrow candidates from another data block in order to save an observation.
+
+As you can see, which events remain depends on the random data. Therefore, the number of pairs available for the experiment is known in advance only on average. It has been estimated numerically on the events of the catalogue before declustering:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Block & Candidates & Expected pairs \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Training, 1960--2006 & 10 057 & about 6 130 \\
+Validation, 2007--2012 & 1 287 & about 700 \\
+Full training, 1960--2012 & 11 344 & about 6 900 \\
+Test, 2014--2021 & 1 666 & about 1 000 \\
+\end{longtable}
+
+The code of the calculation is at \url{https://github.com/aborealis/aries-ingress-earthquake-study} (Section 6.2; the calculation is made by the script \texttt{estimate\_pairs\_after\_pairing.py}).
+
+The candidates are the main events after deduplication (Section 2.1.4); each gives at most one pair. The estimate is provisional: it was made before declustering, and a year is considered unquiet if there was at least one event that passed the filters near the cell. After declustering the estimate will be recalculated on the mainshocks.
+
+\subsubsection{2.2.8. Technical Note on Reproducibility}\label{technical-note-on-reproducibility}
+
+The random data of the events are taken from a pseudo-random number generator (RNG)---a program that produces a sequence of numbers that looks random. In fact, this sequence is fully determined by one initial value; in programming it is called the seed. On repeated generation with the same seed value, the generator gives the same sequence, and hence the same random data of the events---and a repeated calculation on the same data gives the same pairs.
+
+The initial seed value is constructed from three quantities:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -628,31 +856,14 @@ The initial seed is constructed from three values:
 \item
   the constant \texttt{SEED\_NEG=20250601};
 \item
-  the location identifier \texttt{loc\_id} for location \(L\), represented as an integer;
+  the identifier \texttt{loc\_id} of location \(L\) as an integer;
 \item
   the year of the main event \(Y\).
 \end{enumerate}
 
-Thus, the specific sequence of random numbers depends only on the location and event year, not on which events were processed previously. The location identifier \texttt{loc\_id} is an integer uniquely derived from the cell coordinates: the canonical coordinates are rounded to four decimal places, an MD5 hash is calculated from the resulting string (a standard transformation that converts any string into a number, with the same string always producing the same number), and the result is converted into an integer modulo \(2^{32}\).
+Thus, the random data of an event depend only on its location and year, not on what happened to other events. The location identifier \texttt{loc\_id} is an integer obtained unambiguously from the coordinates of the cell: the canonical coordinates are rounded to four decimal places, an MD5 hash is computed from the resulting string (a standard transformation that maps any string to a number, and the same string always gives the same number), and the result is converted to an integer modulo \(2^{32}\).
 
-The complete procedure for selecting a quiet year for each main event is as follows:
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  Construct the set of candidate quiet years \(S(L,Y)\).
-\item
-  Sort the candidates by year.
-\item
-  Randomly select one candidate \(Y'\in S(L,Y)\), with equal probability, using a random number generator initialized with the specified seed.
-\item
-  Add \(Y'\) for the given location to the set \(Y'_\text{used}\).
-\item
-  Save the event pair \((L, Y, y=1)\) and \((L,Y', y=0)\), then proceed to the next event.
-\end{enumerate}
-
-The complete code for reproducibly selecting the quiet year \(Y'\) for location \(L\), with canonical centre coordinates \texttt{(lat,\ lon)} and main event year \texttt{Y}, is as follows:
+Two quantities are taken from the generator of an event: the queue number and the order of the candidates.
 
 \begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
 from hashlib import md5
@@ -663,67 +874,14 @@ loc_id = int.from_bytes(
     md5(f'{round(lat,4)},{round(lon,4)}'.encode('utf-8')).digest(),
     'big'
 ) % (2**32)
-seed = SEED_NEG + loc_id + Y
-rng = np.random.default_rng(seed)
-Y_prime = rng.choice(sorted(candidates))
+rng = np.random.default_rng([SEED_NEG, loc_id, Y])
+queue_number = rng.random()                  # the queue number of the event
+order = list(rng.permutation(candidates))    # the order of the candidates S(L, Y)
 \end{Verbatim}
 
-After a quiet year \(Y'\) has been selected, the set \(Y'_\text{used}\) is updated immediately.
+Here \texttt{candidates} are the years of the set \(S(L,Y)\), listed in ascending order. The composing of the pairs itself from the random data is no longer random: it is determined unambiguously by the rules of Section 2.2.7.
 
-When the calculation is repeated, the seed is reproduced unambiguously, so the generator selects the same element from the sorted list of candidates. Thus, the random selection of \(Y' \in S(L,Y)\), the set \(Y'_\text{used}\), and, consequently, all the example pairs are reproduced exactly.
-
-\subsubsection{2.2.7. Weights by Year}\label{weights-by-year}
-
-The samples are balanced as a whole: each pair supplies one positive and one negative example. By year, they are not balanced. The same year plays both roles: in one pair it is the year of the mainshock, in another pair it is a quiet year. How often a year plays each role depends on the number of mainshocks in it and on the order in which the events are processed.
-
-Suppose now that in the test block year \(A\) is the year of the mainshock in P pairs and the quiet year in N pairs. Suppose also that there is a model that has not captured any astrological signal but, by pure chance (say, because of an outlier in the training sample), systematically assigns a higher earthquake probability to year A. Then, on the test sample, the model will guess correctly all P pairs in which year \(A\) is the year of the mainshock and will be wrong in all N pairs in which year \(A\) is the quiet year. Here is how the observed AUC of such a model would change with the imbalance between P and N:
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Year \(A\) --- mainshock year (P)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Year \(A\) --- quiet year (N)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Pairs guessed correctly
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Errors
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-AUC
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-100 pairs & 100 pairs & 100 & 100 & 0.50 \\
-100 pairs & 50 pairs & 100 & 50 & 0.67 \\
-100 pairs & 200 pairs & 100 & 200 & 0.33 \\
-\end{longtable}
-
-Without an imbalance between P and N, the result of the model matches random guessing, as it should. With an imbalance, however, the very same model obtains an AUC of 0.67, as if it had found a weak relationship, although the only cause is the composition of the sample. The values in the AUC column are exact when the block contains no pairs between the other years; if there are such pairs, the AUC is closer to 0.5 but shifts in the same direction.
-
-To remove this effect, every example receives a weight. For each data block and each year \(Y\) of that block, let \(P_Y\) be the number of positive examples of year \(Y\) in the block and \(N_Y\) the number of its negative examples. The weight of a positive example of year \(Y\) is
-
-\[
-w=\frac{1}{2P_Y},
-\]
-
-and the weight of a negative example of year \(Y\) is
-
-\[
-w=\frac{1}{2N_Y}.
-\]
-
-In the example above, the positive examples of year \(A\) have the weight \(1/200\) and its negative examples have the weight \(1/100\): each negative example of that year counts twice as much as each positive one.
-
-In every year, the positive examples and the negative examples then carry the same total weight. This gives the property that the weights are introduced for. If a model assigns the same forecast to all charts of one year, whatever the number of mainshocks in the years, its weighted AUC is exactly 0.5.
-
-The weights are used wherever AUC is calculated: on the validation block during model tuning, and on the test block in the final evaluation, the permutation test, and the bootstrap. The models themselves are trained without weights: during training, every example counts equally. The weights of a block are fixed as soon as its pairs are formed. They depend only on the years and labels of the examples, not on the forecasts of a model, and each example keeps its weight when labels are permuted and when location groups are resampled.
+The expected number of pairs (Section 2.2.7) was estimated by repeating the same rule. In the run number \(r\), \texttt{SEED\_NEG\ +\ r} is taken instead of \texttt{SEED\_NEG}, so that all the events have other queue numbers and other orders of candidates. In the experiment itself one calculation with \texttt{SEED\_NEG} takes place.
 
 \subsection{2.3. Feature Vector Preparation}\label{feature-vector-preparation}
 
@@ -789,6 +947,7 @@ Once a particular aspect \(a\) has been specified, we use the shorthand notation
 
 The aspect orb radii are taken from Morinus:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
 Planet & Orb \(o_p\) \\
@@ -815,6 +974,7 @@ where \(\delta\) is the object\textquotesingle s deviation from the centre of th
 
 A correction coefficient \(\kappa_a\) is fixed for the strength of each aspect:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}llllll@{}}
 \toprule\noalign{}
 & Conjunction & Opposition & Trine & Square & Sextile \\
@@ -837,6 +997,7 @@ This feature combines the planet\textquotesingle s natural nature \(n_p\), expre
 
 The planet\textquotesingle s essential dignity \(s_p\) in a sign is assigned the following point values:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
 Condition & Points \\
@@ -921,6 +1082,7 @@ where \(\delta_a=\operatorname{ang}(\lambda_q,\lambda'_{p,a})\) is the distance 
 
 Examples of aspect encoding at a given degree of proximity to exactitude:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}ll@{}}
 \toprule\noalign{}
 Configuration & Strength \\
@@ -1239,6 +1401,7 @@ Each of the twelve houses receives connections from eleven other houses, which g
 
 \subsubsection{2.3.9. The Complete Feature Set}\label{the-complete-feature-set}
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1667}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2333}}
@@ -1290,6 +1453,7 @@ Finally, the values of the remaining features must be normalized so that they ar
 
 This entire process is known as \emph{feature preprocessing}. It consists of three main steps:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -1315,6 +1479,7 @@ Application
 
 In this study, we perform the complete feature-preprocessing cycle 2 times:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3602}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2795}}
@@ -1398,11 +1563,11 @@ An additional step is therefore required: we subtract from each feature the comp
 
 In an actual calculation, the calendar curve (the red line) does not have to pass exactly through the data points. It is fitted to the training set using the least squares method and is then applied to the validation and test blocks.
 
-The calendar estimate for each feature (the red curve) is a weighted sum of several simple functions of the year. We call this set of functions the \emph{calendar basis}. It is predefined and identical for all features: a constant, a linear trend, and two pairs of sine and cosine functions with periods of 12 and 29.4 years, corresponding to the cycles of Jupiter and Saturn:
+The calendar estimate for each feature (the red curve) is a weighted sum of several simple functions of the year. We call this set of functions the \emph{calendar basis}. It is predefined and identical for all features: a constant, a linear trend, and two pairs of sine and cosine functions with periods of 11.86 and 29.4 years, corresponding to the cycles of Jupiter and Saturn:
 
 \[
 \begin{aligned}
-\hat{x}_j(t) &= \omega_{1,j}+\omega_{2,j}\,(t-1990)+\sin\frac{2\pi t}{12}\,\omega_{3,j}+\cos\frac{2\pi t}{12}\,\omega_{4,j}\\
+\hat{x}_j(t) &= \omega_{1,j}+\omega_{2,j}\,(t-1990)+\sin\frac{2\pi t}{11.86}\,\omega_{3,j}+\cos\frac{2\pi t}{11.86}\,\omega_{4,j}\\
 &\quad+\sin\frac{2\pi t}{29.4}\,\omega_{5,j}+\cos\frac{2\pi t}{29.4}\,\omega_{6,j}.
 \end{aligned}
 \]
@@ -1688,11 +1853,11 @@ The shape of the ROC curve indicates how good the model is, without requiring us
 
 To reduce the shape of the curve to a single number, we calculate the area beneath it. For an ideal model, the curve encloses the entire unit square, so the area equals 1. For random guessing, exactly half of the square lies beneath the diagonal, so the area equals 0.5. A real model produces a value somewhere between these two extremes.
 
-The area under the curve equals the proportion of pairs of examples, one positive and one negative, in which the positive example has the higher forecast. In this experiment, each such pair is counted with the product of the weights of its two examples (Section 2.2.7). The value calculated in this way is the weighted AUC; it is the AUC of this protocol. This area is called AUC (Area Under the ROC Curve). It reflects the model\textquotesingle s overall predictive ability across all classification thresholds simultaneously.
+The area under the curve equals the proportion of pairs of examples, one positive and one negative, in which the positive example has the higher forecast. It is this value that is used in the protocol, and all pairs are counted alike. This area is called AUC (Area Under the ROC Curve). It reflects the model\textquotesingle s overall predictive ability across all classification thresholds simultaneously.
 
 AUC can also be understood without reference to classification thresholds. It is the probability that a randomly selected earthquake year will receive a higher forecast probability from the model than a randomly selected quiet year. This is precisely how AUC is calculated in our experiment: every earthquake year is compared with every quiet year in the test set, not merely with the quiet year paired with it. Tied forecast probabilities count as half a correct comparison.
 
-On the other hand, high model performance---provided that it is not due to chance and that the AUC value obtained in the experiment is close to its true value---may result solely from the model having detected an astrological signal in the training data. The higher the AUC, the more pronounced the astrological relationship detected by the model in the pairs of active and quiet years. In other words, in our experiment, AUC serves as a measure of the strength of the detected astrological relationship: AUC = 0.5 means that no relationship has been detected, whereas AUC = 0.8 means that the model has identified a strong astrological signal in the training data.
+On the other hand, high model performance---provided that it is not due to chance and that the AUC value obtained in the experiment is close to its true value---may result from the model having detected an astrological signal in the training data. The higher the AUC, the more pronounced the astrological relationship detected by the model in the pairs of active and quiet years. In other words, in our experiment, AUC serves as a measure of the strength of the detected astrological relationship: AUC = 0.5 means that no relationship has been detected, whereas AUC = 0.8 means that the model has identified a strong astrological signal in the training data.
 
 \section{4. Statistical Processing of the Predictions from the Two Models}\label{statistical-processing-of-the-predictions-from-the-two-models}
 
@@ -1768,7 +1933,7 @@ The following parameters of the permutation test are fixed in this protocol:
 \item
   For each L-group independently, we randomly decide with a probability of (1/2) whether to swap the labels of all its pairs or leave them unchanged.
 \item
-  The features, pair composition, and model probability forecasts remain unchanged. After each label permutation, the global AUC is recalculated across all rows of the test set, each row counted with its weight (Section 2.2.7).
+  The features, pair composition, and model probability forecasts remain unchanged. After each label permutation, the global AUC is recalculated across all rows of the test set.
 \item
   Using the same \(B\) permutations, we also calculate the lower-tail \(p\)-value: the proportion of permutations with AUC no greater than the observed value, using the same "plus one" correction. This value is used only for the diagnostic outcome called ranking inversion (Section 5.3).
 \item
@@ -1784,20 +1949,20 @@ However, this equal-probability assumption may be violated for reasons unrelated
 \begin{itemize}
 \tightlist
 \item
-  residual calendar effects: earthquake years may occur predominantly in certain calendar years. In that case, the assignment \((1,0)\) may occur more frequently than \((0,1)\), violating the equal-probability assumption. The weights by year (Section 2.2.7) protect the test against the effect of such an imbalance.
+  residual calendar effects: earthquake years may occur predominantly in certain calendar years. In that case, the assignment \((1,0)\) may occur more frequently than \((0,1)\), violating the equal-probability assumption. The composition of the pairs protects the test against such an imbalance: every year is used as a quiet year as many times as it is used as a mainshock year (Section 2.2.5).
 \item
   dependence between locations: a single regional earthquake may generate recorded events in several adjacent grid cells. The pairs associated with those locations are therefore dependent. If we permute the labels in one location but leave the labels in neighboring locations unchanged, the resulting label configuration may no longer be plausible.
 \end{itemize}
 
 In such cases, the null distribution becomes biased or too narrow, and the \(p\)-value is invalid, regardless of how many permutations are performed.
 
-Permuting labels in entire L-groups does not, by itself, guarantee equal probabilities. The test simply assumes exchangeability. This assumption cannot be verified from the data alone. Therefore, the only basis we have for relying on it is the way the experiment is designed: at a minimum, matching examples within the same location, the weights by year, and calendar correction remove three known sources of unequal label probabilities. Other possible causes of violations of exchangeability are listed in Section 7.3. How robust the procedure is to such a violation is checked directly: before the final evaluation, on data where there is certainly no relationship, we count how often the experiment accepts the hypothesis \(H_1\) (Section 4.2).
+Permuting labels in entire L-groups does not, by itself, guarantee equal probabilities. The test simply assumes exchangeability. This assumption cannot be verified from the data alone. Therefore, the only basis we have for relying on it is the way the experiment is designed: at a minimum, matching examples within the same location, the balance by years in the composition of the pairs, and calendar correction remove three known sources of unequal label probabilities. Other possible causes of violations of exchangeability are listed in Section 7.3. How robust the procedure is to such a violation is checked directly: before the final evaluation, on data where there is certainly no relationship, we count how often the experiment accepts the hypothesis \(H_1\) (Section 4.2).
 
 \subsubsection{4.1.2. Assessing the Accuracy of AUC}\label{assessing-the-accuracy-of-auc}
 
 An AUC estimate calculated from a finite sample fluctuates randomly around its true value. One split of the test data produces one estimate, while another split produces a slightly different one. For example, if the true AUC is 0.58, an individual estimate will still deviate randomly from that exact value. It might turn out to be 0.6 or 0.54. The smaller the variation between successive AUC estimates calculated from new test data, the greater our confidence that the particular AUC obtained in the experiment is close to the true value.
 
-To estimate the extent of this variation, we repeatedly resample the test data with replacement. However, we resample entire L-groups rather than individual pairs (see the note on geographic confounding in Section 4.1.1). Suppose the test set contains \(G\) L-groups. Each bootstrap resample again contains \(G\) groups, but some groups may be selected more than once, while others may not be selected at all (the group indices are drawn randomly with replacement, for example \(k = 2, 15, 15, 84, 2, 15, 207, \ldots\)). All pairs belonging to a selected group are included together with that group, and every example keeps its weight (Section 2.2.7): the weights are not recalculated within a resample. For each such resample, we recalculate AUC. This produces a distribution of AUC estimates. Although this distribution is centered around the observed AUC, its width indicates how much the estimate could vary if we repeated the experiment many times, each time using new test data. A narrow distribution means that the observed AUC is likely to be close to the unknown true value. A wide distribution indicates lower confidence in the measured value: it may be considerably different from the true value. Resampling entire L-groups ensures that the resulting confidence interval has an appropriate width.
+To estimate the extent of this variation, we repeatedly resample the test data with replacement. However, we resample entire L-groups rather than individual pairs (see the note on geographic confounding in Section 4.1.1). Suppose the test set contains \(G\) L-groups. Each bootstrap resample again contains \(G\) groups, but some groups may be selected more than once, while others may not be selected at all (the group indices are drawn randomly with replacement, for example \(k = 2, 15, 15, 84, 2, 15, 207, \ldots\)). All pairs belonging to a selected group are included together with that group. For each such resample, we recalculate AUC. This produces a distribution of AUC estimates. Although this distribution is centered around the observed AUC, its width indicates how much the estimate could vary if we repeated the experiment many times, each time using new test data. A narrow distribution means that the observed AUC is likely to be close to the unknown true value. A wide distribution indicates lower confidence in the measured value: it may be considerably different from the true value. Resampling entire L-groups ensures that the resulting confidence interval has an appropriate width.
 
 The 95\% confidence interval is constructed from the 2.5th and 97.5th percentiles of this distribution.
 
@@ -1821,7 +1986,7 @@ The protocol fixes the following parameters for the block bootstrap:
 
 \subsection{4.2. No-Signal Check}\label{no-signal-check}
 
-The permutation test starts from the assumption of exchangeability (Section 4.1.1), and this assumption cannot be verified from the test data. The weights introduced in Section 2.2.7, the weights of the examples by year, protect the test against one known violation, the imbalance in the use of a year as an active or a quiet example in pairs. How well this protection works on real pairs and real charts is unknown in advance. Therefore, before the final evaluation, we measure it directly: we run the entire experiment many times on data that certainly contain no astrological relationship and count how often the experiment accepts the hypothesis \(H_1\); we call such cases \emph{spurious signals}, those caused by the very structure of the data.
+The permutation test starts from the assumption of exchangeability (Section 4.1.1), and this assumption cannot be verified from the test data. The composition of the pairs protects the test against one known violation, the imbalance in the use of a year as an active or a quiet example in pairs: every year is used as a quiet year as many times as it is used as a mainshock year (Section 2.2.5). How robust the test is to the structure of real pairs and real charts is unknown in advance. Therefore, before the final evaluation, we measure it directly: we run the entire experiment many times on data that certainly contain no astrological relationship and count how often the experiment accepts the hypothesis \(H_1\); we call such cases \emph{spurious signals}, those caused by the very structure of the data.
 
 As an additional benefit of this check, we obtain working code that can be used for the final test.
 
@@ -1829,6 +1994,7 @@ As an additional benefit of this check, we obtain working code that can be used 
 
 We then divide these data into blocks that play, in the simulation, the same roles as in the real experiment:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -1854,15 +2020,13 @@ Evaluation block & 2005--2012 & Evaluated in the same way as the test block in t
 
 Next, in each block thus obtained we shuffle the years at random. For example, let the block contain the years \(y_1,\ldots,y_m\). We take a random permutation \(\pi\) of these years: every year of the block occurs in it exactly once, so one and the same chart cannot fall to two years. The permutation is drawn without replacement; it is one and the same for the whole block and is applied in all its locations: for each location \(L\), the chart of year \(y\) is replaced by the chart of year \(\pi(y)\) at the same location. The positive example \((L,Y,y=1)\) then receives the features of the chart of year \(\pi(Y)\), and its negative pair \((L,Y',y=0)\) the features of the chart of year \(\pi(Y')\): the same permutation \(\pi\) is applied to the quiet year, and since \(Y\ne Y'\), the two charts of the pair remain different.
 
-All the charts are real, and each chart of the block is used exactly once. But now the mainshock year is certainly unrelated to the ingress chart: which chart fell to the year of the earthquake is determined by a random permutation. There is no longer any connection between the features and the labels. What remains is the very thing that can make the test err: the imbalance in the use of a year as an active or a quiet example in pairs is preserved (Section 2.2.7).
+All the charts are real, and each chart of the block is used exactly once. But now the mainshock year is certainly unrelated to the ingress chart: which chart fell to the year of the earthquake is determined by a random permutation. There is no longer any connection between the features and the labels. What remains is the very thing that can make the test err: the pairs are composed on the real events by the rule of Section 2.2.7, with the real dependence between neighbouring locations.
 
 \textbf{Why the labels cannot simply be shuffled.} If, instead, we flipped the labels at random within the pairs, we would simply reproduce the distribution of the AUC under \(H_0\) (Section 4.1.1). A test on such a distribution would fire in 2.5\% of the simulations by construction alone. A possible imbalance in the use of a year as an active or a quiet example in pairs would not even arise: each year would become a positive example in about half of its pairs.
 
 \textbf{1000 simulations of the experiment.} In each simulation, the entire sequence of steps of Section 1.5 is carried out: the preparation of the features, including the selection of columns, the calendar correction, and the normalization (Section 2.3.10); the tuning of the hyperparameters on the validation block (Section 3.3); the final training on the full training block; the evaluation on the evaluation block; the permutation test and the bootstrap (Section 4.1); and the decision rule (Section 5). A total of \(R=1000\) simulations are carried out, each with its own permutation of the years in each block.
 
-\textbf{Two variants of evaluation.} Each simulation is evaluated twice. In the first variant, the AUC is calculated with the weights by year, as written in the protocol (Section 2.2.7). In the second, it is calculated without weights: all examples are counted with the same weight. The models, their forecasts, and the pairs are the same in both variants; only the calculation of the AUC changes, so the second variant requires no new training.
-
-\textbf{What is counted.} For each model and each variant of evaluation, the proportion of simulations is counted in which:
+\textbf{What is counted.} For each model, the proportion of simulations is counted in which:
 
 \begin{itemize}
 \tightlist
@@ -1878,13 +2042,11 @@ All the charts are real, and each chart of the block is used exactly once. But n
 
 The first two quantities show how often the permutation test itself errs because of the structure of the data; the third, how often the decision rule of the experiment as a whole errs.
 
-\textbf{Pass rule.} The condition \(p<0.025\) means that, on random data without any astrological relationship, the permutation test fires on average in 25 simulations out of 1000 for each model. This corresponds to pure chance. With the Bonferroni correction, we consider that the structure of the data does not affect the result of the experiment if, in the variant with weights, the number of false alarms for each model is at most 33 out of 1000, both in the upper tail (\(p<0.025\)) and in the lower tail (\(p_{low}<0.025\)). The boundary is calculated in advance: with a true proportion of 2.5\%, the probability of obtaining 34 or more alarms does not exceed 5\%.
+\textbf{Pass rule.} The condition \(p<0.025\) means that, on random data without any astrological relationship, the permutation test fires on average in 25 simulations out of 1000 for each model. This corresponds to pure chance. With the Bonferroni correction, we consider that the structure of the data does not affect the result of the experiment if the number of false alarms for each model is at most 37 out of 1000, both in the upper tail (\(p<0.025\)) and in the lower tail (\(p_{low}<0.025\)). The boundary is calculated in advance: with a true proportion of 2.5\%, the probability of obtaining 38 or more alarms does not exceed 1\%.
 
-If this check is not passed, then even on random data, and even with the weights that balance the imbalance of positive and negative examples within one and the same year (Section 2.2.7), the experiment detects an astrological relationship more often than stated. This points to an error, either in the code or in the design of the experiment.
+If this check is not passed, then even on random data, and even with the pairs balanced by year (Section 2.2.7), the experiment detects an astrological relationship more often than stated. This points to an error, either in the code or in the design of the experiment.
 
 In this case the cause of the error is sought before the final evaluation. The correction is made to the protocol, and the new version of the protocol is registered: it is published as a separate release of the git repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} and archived on Zenodo, where it receives its own DOI and date; the record of the protocol on Zenodo, which unites all versions, is at \url{https://doi.org/10.5281/zenodo.25586077}. The previous version is kept. The archive copy on Zenodo serves as a protection against rewriting the git repository and as a log of the protocol\textquotesingle s history, which is kept by an archive independent of the author (Zenodo is maintained by CERN and OpenAIRE). The releases of the repository can be changed or deleted, whereas the author cannot on their own change or delete the files of a published record. The record on Zenodo therefore shows which versions of the protocol existed and when. The check is then repeated. Repeating the check without changing the design of the experiment is not allowed: in that way, even a faulty design can pass the check by chance upon repeated repetition.
-
-The comparison of the variants with and without weights is given in the report (Section 6.4) and commits us to nothing: the weights remain in the protocol regardless of its result.
 
 \textbf{Why this does not violate preregistration.} The simulation check uses only the years 1960--2012, which belong to the training period. The test block takes no part in it. Whatever corrections the check may lead to are made before the final evaluation and are fixed together with its results.
 
@@ -2000,6 +2162,7 @@ Suppose that the true AUC is equal to the threshold value (0.55 in our example).
 
 The stronger the relationship, the more reliably it is detected. With \(SE\approx0.010\), the results are as follows:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1176}}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8824}}@{}}
@@ -2032,7 +2195,7 @@ A detection rate of 50\% occurs at any threshold when the true AUC equals that t
 \caption{\emph{Illustrative figure: The astrological relationship is somewhat stronger here, so the trained model achieves greater predictive accuracy. With a true AUC of 0.58, almost the entire distribution lies to the right of the 0.55 threshold: the relationship is detected in approximately 99.9\% of experiments, while only about 0.1\% of the distribution falls within the pink area near the threshold.}}
 \end{figure}
 
-Thus, with a threshold of 0.55, the experiment reliably detects an astrological relationship when its AUC is approximately 0.56--0.57 or higher. Dependence between examples from the same locations makes the situation less favourable: the distribution becomes wider, and the green area in the graph becomes smaller. For example, with \(SE=0.02\), a relationship with a true AUC of 0.58 is detected in 93\% of experiments, while one with an AUC of 0.56 is detected in 69\%. The weights by year (Section 2.2.7) make the variation wider still: an example of small weight contributes less, so the number of examples that effectively supports the estimate is smaller than the number of pairs.
+Thus, with a threshold of 0.55, the experiment reliably detects an astrological relationship when its AUC is approximately 0.56--0.57 or higher. Dependence between examples from the same locations makes the situation less favourable: the distribution becomes wider, and the green area in the graph becomes smaller. For example, with \(SE=0.02\), a relationship with a true AUC of 0.58 is detected in 93\% of experiments, while one with an AUC of 0.56 is detected in 69\%.
 
 This means that the second consideration places an upper limit on the threshold. A higher threshold would conceal some astrological relationships that the experiment could otherwise detect. For example, with a high threshold of 0.65, existing astrological relationships with true AUC values between 0.56 and 0.64 would remain undetected, even though, at a threshold of 0.55, the experiment would detect them in more than 84\% of experiments. In other words, raising the threshold reduces the statistical power of an individual test. It is therefore preferable to set the threshold as low as possible. However, its lower limit is determined by the chance ceiling (Consideration 1).
 
@@ -2156,6 +2319,7 @@ A wide confidence interval and a small number of pairs of examples or location g
 
 \subsection{5.7. Decision Table}\label{decision-table}
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
@@ -2245,13 +2409,13 @@ For each of the four data blocks---the training block, validation block, final f
 \item
   Number of mainshock events before matching them with control quiet years (Sections 2.1.4 and 2.2.4);
 \item
-  Number of excluded mainshock events and the final number of eligible pairs, \(N\) (Section 2.2.4);
+  Number of excluded mainshock events and the final number of pairs, \(N\) (Sections 2.2.4 and 2.2.7);
 \item
   Number of rows, \(2N\);
 \item
   Number of location groups (Section 4.1.1);
 \item
-  An exclusion table specifying the reason, region, year, and magnitude of each excluded event (Section 2.2.4);
+  An exclusion table specifying the reason, region, year, and magnitude of each excluded event (Sections 2.2.4 and 2.2.7);
 \item
   Distributions of \(Y\) and \(Y'\) (Sections 2.2.2 and 2.2.3);
 \item
@@ -2308,6 +2472,7 @@ To ensure reproducibility, the code---including the code used to construct the \
 
 After the final test and statistical processing of the resulting AUC values, the report presents the following table, with one column for each model:
 
+\Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6977}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1395}}
@@ -2335,7 +2500,7 @@ Acceptance of \(H_1\) for the individual model & Yes/No & Yes/No \\
 Ranking inversion & Yes/No & Yes/No \\
 \end{longtable}
 
-The report also gives, for the test block, the number of positive and of negative examples in each year and the weight of each of them (Section 2.2.7).
+The report also gives, for the test block, the number of positive and of negative examples in each year: their equality shows that the balance by years (Section 2.2.5) is kept.
 
 After the table, one overall outcome for the two models is reported. It must be one of the following:
 
@@ -2369,34 +2534,20 @@ The report includes the result of the no-signal check (Section 4.2), carried out
   if the check was not passed on the first attempt, the cause found and the correction made.
 \end{itemize}
 
-For each model and each variant of evaluation, the proportions of simulations are given:
+For each model, the proportions of simulations are given:
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Proportion of simulations
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Linear model, with weights
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Neural network, with weights
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Linear model, without weights
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Neural network, without weights
-\end{minipage} \\
+Proportion of simulations & Linear model & Neural network \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-With \(p<0.025\) & result & result & result & result \\
-With \(p_{low}<0.025\) & result & result & result & result \\
-With \(H_1\) accepted & result & result & result & result \\
-With a ranking inversion & result & result & result & result \\
+With \(p<0.025\) & result & result \\
+With \(p_{low}<0.025\) & result & result \\
+With \(H_1\) accepted & result & result \\
+With a ranking inversion & result & result \\
 \end{longtable}
 
 \section{7. Limitations of the Conclusions}\label{limitations-of-the-conclusions}
@@ -2547,7 +2698,7 @@ The experiment can be summarized as a straightforward sequence:
 \item
   Before the final evaluation, make sure that on data without signal the procedure accepts \(H_1\) no more often than stated (Section 4.2).
 \item
-  Calculate the weighted AUC (Section 2.2.7), the confidence interval accounting for location-based clustering, and the permutation-based \(p\)-value, simultaneously reversing the orientation of all pairs within each location.
+  Calculate the AUC, the confidence interval accounting for location-based clustering, and the permutation-based \(p\)-value, simultaneously reversing the orientation of all pairs within each location.
 \item
   Apply the decision rule to the results obtained in Step 8.
 \end{enumerate}
@@ -2571,7 +2722,7 @@ The calendar basis is constructed on the following grounds:
 \begin{itemize}
 \tightlist
 \item
-  We must include the cycles of the slow-moving planets---Jupiter and Saturn---with periods of 12 and 29.4 years, respectively. Their mean motions (the centres of their epicycles) along the zodiacal circle change smoothly and predictably. In other words, the positions of these planets serve as simple indicators of calendar time.
+  We must include the cycles of the slow-moving planets---Jupiter and Saturn---with periods of 11.86 and 29.4 years, respectively. Their mean motions (the centres of their epicycles) along the zodiacal circle change smoothly and predictably. In other words, the positions of these planets serve as simple indicators of calendar time.
 \item
   We must include a linear function. If some features increase or decrease monotonically over time, they also serve as simple indicators of calendar time.
 \end{itemize}
@@ -2592,7 +2743,7 @@ The resulting function \(\hat x(t)\) might look like this:
 The figure shows how weighted sums of simple functions of the year \(t\) are combined. The weights in this example are arbitrary:
 
 \[
-\hat x(t)=0.5+0.004\,(t-1990)+0.12\sin\left(\frac{2\pi t}{12}+0.8\right)+0.25\sin\left(\frac{2\pi t}{29.4}-0.9\right).
+\hat x(t)=0.5+0.004\,(t-1990)+0.12\sin\left(\frac{2\pi t}{11.86}+0.8\right)+0.25\sin\left(\frac{2\pi t}{29.4}-0.9\right).
 \]
 
 Let us examine the individual components. The dashed line in the figure represents the trend component. Its slope is determined by the weight 0.004. The next figure shows the basis element itself, \(t-1990\). Multiplying it by the weight 0.004 simply makes the slope of the blue line less steep.
@@ -2630,16 +2781,16 @@ The weighted sum of the sine and cosine produces the same wave expressed in term
 \end{figure}
 
 
-In the overall graph of \(\hat x(t)\) above, this component is shown as a green line. Finally, a similar pair of functions with a period of 12 years---the period of Jupiter\textquotesingle s revolution---is added using weights \(\omega_3, \omega_4\). In this example, the weights are 0.084 and 0.086, respectively. The resulting term is \(0.12\sin\left(\frac{2\pi t}{12}+0.8\right)\), which gives us the final graph of \(\hat x(t)\).
+In the overall graph of \(\hat x(t)\) above, this component is shown as a green line. Finally, a similar pair of functions with a period of 11.86 years---the period of Jupiter\textquotesingle s revolution---is added using weights \(\omega_3, \omega_4\). In this example, the weights are 0.084 and 0.086, respectively. The resulting term is \(0.12\sin\left(\frac{2\pi t}{11.86}+0.8\right)\), which gives us the final graph of \(\hat x(t)\).
 
-An important point is that adjusting the weights cannot produce a cycle with a new period. The sum of the waves contains only the periods of its individual components: 12 and 29.4 years. Therefore, calendar correction primarily removes the mean motions (the centres of the epicycles) of Jupiter and Saturn, as well as any other features that vary cyclically with exactly these periods. The basis does not represent waves with other periods, so their calendar components are not removed from the corresponding features. For example, the position of Venus in an Aries ingress chart repeats approximately every 8 years: five of its synodic periods (584 days each) last almost exactly 8 years, with a difference of about two days. Mars takes 1.88 years to complete one revolution around the Sun. Over 15 years, it completes 7.97 revolutions; over 17 years, it completes 9.04. Its position therefore repeats with reasonable accuracy every 15--17 years, and even more accurately every 32 years. Neither of these cycles is included in the basis, and neither is removed from the features.
+An important point is that adjusting the weights cannot produce a cycle with a new period. The sum of the waves contains only the periods of its individual components: 11.86 and 29.4 years. Therefore, calendar correction primarily removes the mean motions (the centres of the epicycles) of Jupiter and Saturn, as well as any other features that vary cyclically with exactly these periods. The basis does not represent waves with other periods, so their calendar components are not removed from the corresponding features. For example, the position of Venus in an Aries ingress chart repeats approximately every 8 years: five of its synodic periods (584 days each) last almost exactly 8 years, with a difference of about two days. Mars takes 1.88 years to complete one revolution around the Sun. Over 15 years, it completes 7.97 revolutions; over 17 years, it completes 9.04. Its position therefore repeats with reasonable accuracy every 15--17 years, and even more accurately every 32 years. Neither of these cycles is included in the basis, and neither is removed from the features.
 
 In general, these considerations can be expressed as follows. For a given year \(t\), we calculate six numbers. Together, they form a row of the basis in a 6-dimensional function space:
 
 \[
 \vec{q}^T(t)=\left[
 1,\ t-1990,\
-\sin\frac{2\pi t}{12},\ \cos\frac{2\pi t}{12},\
+\sin\frac{2\pi t}{11.86},\ \cos\frac{2\pi t}{11.86},\
 \sin\frac{2\pi t}{29.4},\ \cos\frac{2\pi t}{29.4}
 \right],
 \]
@@ -2762,9 +2913,9 @@ In other words, the residual error contains nothing that varies in a way consist
 
 \textbf{Why the columns must be linearly independent.} The columns of matrix \(Q\) are the six basis functions evaluated across all \(n\) rows of the training data block. The columns are linearly independent if no column can be obtained by multiplying and adding the other columns.
 
-Consider an example in which this condition is violated. Suppose the data block contains only years divisible by 12: 1968, 1980, 1992, 2004, and 2016. For a year \(t=12k\), the angle \(\frac{2\pi t}{12}\) represents an integer number of complete revolutions. Consequently, in every row \(\cos\frac{2\pi t}{12}=1\) and \(\sin\frac{2\pi t}{12}=0\).
+Consider an example in which this condition is violated. For clarity, suppose that the cycle has a period of exactly 12 years and that the block contains only years divisible by 12: 1968, 1980, 1992, 2004, and 2016. For a year \(t=12k\), the angle \(\frac{2\pi t}{12}\) represents an integer number of complete revolutions. Consequently, in every row \(\cos\frac{2\pi t}{12}=1\) and \(\sin\frac{2\pi t}{12}=0\).
 
-Recall the order of the columns in matrix \(Q\), which is the same as the order of the basis functions. The first column contains the values of the constant basis function, "one", and therefore consists entirely of ones. The second column contains the values of \(t-1990\). The third and fourth columns contain the sine and cosine values for the 12-year period. In our example, the fourth column, containing the cosine values, also consists entirely of ones. It is therefore exactly equal to the first column multiplied by 1. The third column, containing the sine values, consists entirely of zeros. It is a zero column, which is equal to any other column multiplied by 0. Both cases are examples of a linear combination of columns: one column can be obtained from another by multiplying it by a constant.
+Recall the order of the columns in matrix \(Q\), which is the same as the order of the basis functions. The first column contains the values of the constant basis function, "one", and therefore consists entirely of ones. The second column contains the values of \(t-1990\). The third and fourth columns contain the sine and cosine values for the cycle of Jupiter (in the example its period is exactly 12 years). In our example, the fourth column, containing the cosine values, also consists entirely of ones. It is therefore exactly equal to the first column multiplied by 1. The third column, containing the sine values, consists entirely of zeros. It is a zero column, which is equal to any other column multiplied by 0. Both cases are examples of a linear combination of columns: one column can be obtained from another by multiplying it by a constant.
 
 Why is this unacceptable? If the columns are linearly dependent, there is a nonzero set of numbers \(v_1,\dots,v_6\) such that a linear combination of the columns with these coefficients gives the zero vector: \(Q\vec{v}=0\). In our example, \(\vec{v}=(1,0,0,-1,0,0)\): a coefficient of one for the first column and minus one for the fourth. Let us verify this directly. The product \(Q\vec{v}\) is a vector. Its element in row \(i\) is the sum of the elements in that row multiplied by the corresponding components of \(\vec{v}\). Four of the six terms contain zero components of \(\vec{v}\) and therefore disappear. The remaining two give
 
@@ -2791,22 +2942,22 @@ The number of distinct years alone does not guarantee independence. There may be
 
 The method is to calculate the \textbf{rank} of matrix \(Q\): the maximum number of linearly independent columns. If the rank is 6, all six columns are independent. If it is smaller, some combination of columns gives the zero vector, and the formula for calculating the weights, which involves \((Q^\top Q)^{-1}\), cannot be used. The rank can be calculated using the same matrix decompositions discussed below. In Python\textquotesingle s NumPy library, the standard function for this is \texttt{numpy.linalg.matrix\_rank}.
 
-For our basis, the rank is 6 both for the 47 years used during the model-tuning stage (1960--2006) and for the 53 years used in the final training stage (1960--2012). This is a purely mathematical property of the six functions and the set of years; it does not depend on the data. It can be verified using a single command in any linear algebra library (\texttt{numpy.linalg.matrix\_rank}). For comparison, the example with years divisible by 12 has a rank of only 4.
+For our basis, the rank is 6 both for the 47 years used during the model-tuning stage (1960--2006) and for the 53 years used in the final training stage (1960--2012). This is a purely mathematical property of the six functions and the set of years; it does not depend on the data. It can be verified using a single command in any linear algebra library (\texttt{numpy.linalg.matrix\_rank}). For comparison, the example with a period of 12 years and years divisible by 12 has a rank of only 4.
 
 The following Python code checks the rank of matrix \(Q\) in our case:
 
 \begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
 import numpy as np
 
-def Q(years):
+def Q(years, T=11.86):
     t = np.asarray(list(years), float)
     return np.column_stack([np.ones_like(t), t - 1990,
-                            np.sin(2*np.pi*t/12), np.cos(2*np.pi*t/12),
+                            np.sin(2*np.pi*t/T), np.cos(2*np.pi*t/T),
                             np.sin(2*np.pi*t/29.4), np.cos(2*np.pi*t/29.4)])
 
 np.linalg.matrix_rank(Q(range(1960, 2007)))   # 6   - tuning stage, 47 years
 np.linalg.matrix_rank(Q(range(1960, 2013)))   # 6   - final training, 53 years
-np.linalg.matrix_rank(Q([1968, 1980, 1992, 2004, 2016]))  # 4 - example with years divisible by 12: 5 years, but rank is only 4
+np.linalg.matrix_rank(Q([1968, 1980, 1992, 2004, 2016], T=12))  # 4 - example with a period of 12 years and years divisible by 12: 5 years, but rank is only 4
 \end{Verbatim}
 
 \textbf{How the weights are calculated in practice.} The formula involving \((Q^\top Q)^{-1}\) is an analytical solution, not a numerical method for estimating the weights. If two columns of \(Q\) are almost identical, they become almost indistinguishable in \(Q^\top Q\). Small rounding errors are then greatly amplified when this matrix is inverted.
@@ -2893,7 +3044,7 @@ The closer \(R_j^2\) is to 1, the more closely the feature resembles a smooth fu
 
 \textbf{Classification Accuracy.} The proportion of examples for which the model assigns the correct label at a given threshold. Unlike AUC, this measure depends on the specific threshold selected.
 
-\textbf{AUC (ROC-AUC).} The area under the ROC curve. It can be interpreted as the probability that the model assigns a higher predicted probability to a randomly selected positive example than to a randomly selected negative example, with ties receiving half credit. In this experiment, each pair of examples is counted with the product of the weights of its two examples (Weights by Year). It measures how well the predicted probabilities distinguish earthquake years from quiet years. It does not measure classification accuracy or probability calibration.
+\textbf{AUC (ROC-AUC).} The area under the ROC curve. It can be interpreted as the probability that the model assigns a higher predicted probability to a randomly selected positive example than to a randomly selected negative example, with ties receiving half credit. It measures how well the predicted probabilities distinguish earthquake years from quiet years. It does not measure classification accuracy or probability calibration.
 
 \textbf{Adam.} An optimization algorithm that updates neural network parameters in small steps and adapts the step size for different parameters.
 
@@ -2961,9 +3112,7 @@ The closer \(R_j^2\) is to 1, the more closely the feature resembles a smooth fu
 
 \textbf{Standard Error.} A measure of the typical variation of an estimate of a statistic under repeated sampling; in this protocol, the uncertainty of the AUC is assessed by the cluster bootstrap rather than by an independent standard-error formula.
 
-\textbf{Unique Quiet (Control) Year.} A quiet year \((L,Y')\) that can be assigned to only one mainshock within the global set \(Y'_\text{used}\).
-
-\textbf{Weights by Year.} The weights given to the examples so that in every year the positive and the negative examples carry the same total weight. Every AUC of the protocol is calculated with them.
+\textbf{Unique Quiet (Control) Year.} A quiet year \((L,Y')\) that is matched with only one event of location \(L\) in the pairs of a block (Section 2.2.4).
 
 \textbf{No-Signal Check.} A series of simulations of the entire experiment on real pairs and labels, but with the charts permuted at random between the years of a block. Shows how often the procedure accepts \(H_1\) when there is certainly no relationship between the charts and the earthquakes.
 

@@ -8,7 +8,9 @@
 
 \usepackage[margin=25mm]{geometry}
 \usepackage{amsmath,mathtools}
-\usepackage{booktabs,longtable,array,tabularx,multirow}
+% needspace: a table that begins less than six lines above the footer would
+% be cut after its first row; body.tex asks for the space before every table.
+\usepackage{booktabs,longtable,array,tabularx,multirow,needspace}
 \usepackage{graphicx}
 % A figure across the full text width with its caption takes about 44% of
 % the page height. By the default \floatpagefraction (0.5) one such figure
@@ -32,7 +34,7 @@
 \usepackage{fancyhdr}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
 \hypersetup{
-  pdftitle={Relationship between planetary positions at the spring equinox and earthquakes: a complete experimental protocol (draft 0.2, not registered)},
+  pdftitle={Relationship between planetary positions at the spring equinox and earthquakes: a complete experimental protocol (draft 0.3, not registered)},
   pdfauthor={Aleksei Borealis}}
 \usepackage{cleveref}
 % Addresses and DOIs in the text font, not in typewriter: apacite switches
@@ -52,7 +54,7 @@
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
-\fancyfoot[L]{\small Draft, version 0.2 --- not registered}
+\fancyfoot[L]{\small Draft, version 0.3 --- not registered}
 \fancyfoot[C]{\small\thepage}
 
 % Commands pandoc's LaTeX writer relies on its own template for.

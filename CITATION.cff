@@ -23,6 +23,8 @@ abstract: >-
   Experimental protocol for a preregistered statistical experiment that
   tests whether the chart of the Sun's ingress into Aries, built on
   earthquake-epicentre coordinates, carries information about Mw >= 5.5
-  earthquakes, with the companion code written so far (cleaning of the
-  earthquake catalogue). The protocol is a draft and is not registered
-  yet; the experiment has not been run.
+  earthquakes, with the companion code written so far: the cleaning of
+  the earthquake catalogue and the planning estimates of the pairing (what
+  the test block holds, and how the permutation test behaves when the
+  pairs are not balanced by years). The protocol is a draft and is not
+  registered yet; the experiment has not been run.
