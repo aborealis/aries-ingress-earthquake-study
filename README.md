@@ -33,6 +33,8 @@ permutation test gives a false alarm in that case (article 2.2.5) and when
 the pairs are composed by chains; in the second table it also gives the AUC
 from which the test rejects (article 4.1.1).
 
+`auc_spread` prints the spread that the AUC measured on the test block is expected to have: its standard error for about 1,000 pairs and for the upper bound of 1,666, the chance ceiling, and the share of the experiments in which the measured AUC exceeds the threshold 0.55 for a true AUC (article 5.2.1). The table and the figures of that section are built from its output. This script needs no catalogue file.
+
 All three are provisional. Declustering is not written yet, so every event
 that passed the filters is taken as closing a year, and the estimates are to
 be made again on the main shocks.
@@ -46,6 +48,7 @@ pipenv run python planning/estimate_test_sample_size.py
 pipenv run python planning/estimate_pairs_after_pairing.py
 pipenv run python planning/uneven_use_of_years.py
 pipenv run python planning/false_alarms.py
+pipenv run python planning/auc_spread.py
 ```
 
 ## Layout
@@ -53,7 +56,7 @@ pipenv run python planning/false_alarms.py
 | Directory | Content |
 |---|---|
 | `catalog/` | Cleaning of the ISC-GEM catalog: reading the file, fixed filters, the distance between two points, one best event of a group, cells of the 2°×2° grid, astronomical years |
-| `planning/` | Calculations made before the experiment: `estimate_test_sample_size.py` estimates the size of the test block; `estimate_pairs_after_pairing.py`, `uneven_use_of_years.py` and `false_alarms.py` estimate what the pairing of article 2.2 holds |
+| `planning/` | Calculations made before the experiment: `estimate_test_sample_size.py` estimates the size of the test block; `estimate_pairs_after_pairing.py`, `uneven_use_of_years.py` and `false_alarms.py` estimate what the pairing of article 2.2 holds; `auc_spread.py` prints the spread of the AUC expected on the test block (article 5.2.1) |
 | `tests/` | Tests of the packages |
 | `data/` | The catalog file, downloaded by hand (not stored in git) |
 | `protocol/` | The experimental protocol: LaTeX sources, figures, the built PDF and its Russian translation as a PDF |
