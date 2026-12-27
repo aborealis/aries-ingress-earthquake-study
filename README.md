@@ -58,6 +58,7 @@ pipenv run python planning/auc_spread.py
 | `catalog/` | Cleaning of the ISC-GEM catalog: reading the file, fixed filters, the distance between two points, one best event of a group, cells of the 2°×2° grid, astronomical years |
 | `planning/` | Calculations made before the experiment: `estimate_test_sample_size.py` estimates the size of the test block; `estimate_pairs_after_pairing.py`, `uneven_use_of_years.py` and `false_alarms.py` estimate what the pairing of article 2.2 holds; `auc_spread.py` prints the spread of the AUC expected on the test block (article 5.2.1) |
 | `tests/` | Tests of the packages |
+| `type_annotations.py` | Names for what the code passes from function to function, with what each holds: the event tables (`Events`, `EventsWithYear`, `EventsWithCell`, `EventsWithYearAndCell`) and the lists of the pairing (`Cell`, `Candidates`, `Cells`, `QuietYears` and others). The signatures use these names in place of bare types |
 | `data/` | The catalog file, downloaded by hand (not stored in git) |
 | `protocol/` | The experimental protocol: LaTeX sources, figures, the built PDF and its Russian translation as a PDF |
 

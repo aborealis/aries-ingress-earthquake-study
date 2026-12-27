@@ -4,6 +4,7 @@ import numpy as np
 
 from planning.uneven_use_of_years import draw_pairs_at_random
 from tests.cells import CELL_A, CELL_B, CELLS
+from type_annotations import Candidates
 
 
 def test_every_event_gets_a_free_year() -> None:
@@ -20,7 +21,7 @@ def test_every_event_gets_a_free_year() -> None:
 def test_an_event_whose_year_is_taken_stays_without_a_pair() -> None:
     # Two events of one cell want the same year; a third has no candidate.
     years_of_events = [2015, 2017, 2016]
-    candidates: list[list[int]] = [[2016], [2016], []]
+    candidates: Candidates = [[2016], [2016], []]
 
     for seed in range(5):
         quiet = draw_pairs_at_random(

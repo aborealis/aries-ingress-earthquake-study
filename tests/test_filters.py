@@ -1,7 +1,5 @@
 """Tests of catalog.filters."""
 
-import pandas as pd
-
 from catalog.filters import (
     apply_fixed_filters,
     drop_duplicates,
@@ -11,6 +9,7 @@ from catalog.filters import (
     keep_within_latitude_band,
 )
 from tests.events import EventRow, make_events
+from type_annotations import Events
 
 NOON = '2019-01-20 12:00'
 POINT = (10.0, 20.0, 10.0)
@@ -22,7 +21,7 @@ def event(event_id: int, time: str, magnitude: float) -> EventRow:
     return (event_id, time, *POINT, magnitude)
 
 
-def sorted_ids(events: pd.DataFrame) -> list[int]:
+def sorted_ids(events: Events) -> list[int]:
     return sorted(events['event_id'])
 
 

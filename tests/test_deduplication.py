@@ -1,11 +1,10 @@
 """Tests of catalog.deduplication."""
 
-import pandas as pd
-
 from catalog.astronomical_years import add_astronomical_year
 from catalog.deduplication import keep_one_event_per_cell_year
 from catalog.geo_grid import add_cell_centers
 from tests.events import EventRow, make_events
+from type_annotations import Events
 
 
 def event_in_cell(event_id: int, time: str, magnitude: float) -> EventRow:
@@ -13,7 +12,7 @@ def event_in_cell(event_id: int, time: str, magnitude: float) -> EventRow:
     return (event_id, time, 0.9, 0.9, 10.0, magnitude)
 
 
-def kept_ids(events: pd.DataFrame) -> list[int]:
+def kept_ids(events: Events) -> list[int]:
     """Ids of the events kept once the table carries cells and years."""
     located_events = add_astronomical_year(add_cell_centers(events))
     return sorted(keep_one_event_per_cell_year(located_events)['event_id'])

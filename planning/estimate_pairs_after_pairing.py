@@ -27,7 +27,6 @@ from hashlib import md5
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from tqdm import tqdm
 
 # Allow running this script directly (python planning/estimate_pairs_after_pairing.py)
@@ -41,6 +40,17 @@ from catalog.deduplication import keep_one_event_per_cell_year
 from catalog.distance import EARTH_RADIUS_KM, distance_km
 from catalog.filters import apply_fixed_filters
 from catalog.geo_grid import add_cell_centers
+from type_annotations import (
+    Candidates,
+    Cell,
+    Cells,
+    EventsWithYearAndCell,
+    QueueNumbers,
+    QuietYears,
+    ShocksByYear,
+    TakenYears,
+    YearsOfEvents,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CATALOG = PROJECT_ROOT / 'data' / 'isc-gem-cat.csv'
@@ -56,7 +66,6 @@ BLOCKS: tuple[tuple[str, int, int], ...] = (
     ('full training block', 1960, 2012),
     ('test block', 2014, 2021),
 )
-Cell = tuple[float, float]
 
 
 def has_shock_within(
@@ -90,7 +99,7 @@ def quiet_years(
     longitude: float,
     year: int,
     years: range,
-    shocks_of_year: dict[int, np.ndarray],
+    shocks_of_year: ShocksByYear,
 ) -> list[int]:
     """The years that can be the quiet year of an event of the given cell.
 
@@ -107,7 +116,7 @@ def quiet_years(
     ]
 
 
-def load_events(catalog: Path) -> pd.DataFrame:
+def load_events(catalog: Path) -> EventsWithYearAndCell:
     """The events that passed the fixed filters, with their cells and years."""
     events = load_iscgem(catalog)
     passing, _ = apply_fixed_filters(events)
@@ -115,10 +124,9 @@ def load_events(catalog: Path) -> pd.DataFrame:
 
 
 def shocks_by_year(
-        events: pd.DataFrame,
+        events: EventsWithYearAndCell,
         years: range
-) -> dict[int,          # Year
-          np.ndarray]:  # Coordinates of the year's shocks,
+) -> ShocksByYear:
     """The coordinates of the shocks of each year as [latitude, longitude] pairs.
 
     The table events holds the events that make a year of a cell not quiet.
@@ -132,12 +140,10 @@ def shocks_by_year(
 
 
 def candidates_of_block(
-    events: pd.DataFrame,
+    events: EventsWithYearAndCell,
     first_year: int,
     last_year: int,
-) -> tuple[list[list[int]],  # Candidates
-           list[Cell],       # Cells
-           list[int]]:       # Years of events
+) -> tuple[Candidates, Cells, YearsOfEvents]:
     """The candidates of a block: the events that can get a quiet year.
 
     One event per cell and astronomical year of the block is taken. For these
@@ -161,7 +167,7 @@ def candidates_of_block(
         for latitude, longitude, year
         in zip(latitudes, longitudes, years_of_events, strict=True)
     ]
-    cells: list[Cell] = list(zip(latitudes, longitudes, strict=True))
+    cells: Cells = list(zip(latitudes, longitudes, strict=True))
     return candidates, cells, years_of_events
 
 
@@ -200,7 +206,7 @@ def random_data(
 def free_years(
         years: list[int],
         cell: Cell,
-        taken: set[tuple[Cell, int]]
+        taken: TakenYears
 ) -> list[int]:
     """The years of the list that nobody took in pair in the cell.
 
@@ -210,11 +216,11 @@ def free_years(
 
 
 def compose_pairs(
-    cells: list[Cell],
-    years_of_events: list[int],
-    queue_numbers: list[float],
-    orders: list[list[int]],
-) -> list[int | None]:
+    cells: Cells,
+    years_of_events: YearsOfEvents,
+    queue_numbers: QueueNumbers,
+    orders: Candidates,
+) -> QuietYears:
     """The quiet year of each event once the pairs of a block are composed.
 
     The rule of article 2.2.7. The i-th event has the centre of its cell in
@@ -232,8 +238,8 @@ def compose_pairs(
     for i, year in enumerate(years_of_events):
         events_by_year[year].append(i)
 
-    taken: set[tuple[Cell, int]] = set()
-    quiet: list[int | None] = [None] * count
+    taken: TakenYears = set()
+    quiet: QuietYears = [None] * count
     excluded = [False] * count
 
     # Point 1: the events start the chains in the order of their queue numbers.
@@ -282,11 +288,12 @@ def compose_pairs(
 
 
 def pairs_of_block(
-    candidates: list[list[int]],
-    cells: list[Cell],
-    years_of_events: list[int],
+
+    candidates: Candidates,
+    cells: Cells,
+    years_of_events: YearsOfEvents,
     run: int,
-) -> list[int | None]:
+) -> QuietYears:
     """The quiet year of each event once the pairs of a block are composed in one run.
 
     The random data of every event are drawn for the run (article 2.2.8) and
@@ -301,7 +308,7 @@ def pairs_of_block(
 
 
 def mean_pairs(
-    events: pd.DataFrame,
+    events: EventsWithYearAndCell,
     first_year: int,
     last_year: int,
     runs: int,

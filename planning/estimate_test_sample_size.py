@@ -19,8 +19,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-import pandas as pd
-
 # Allow running this script directly (python planning/estimate_test_sample_size.py)
 # in addition to the module form (python -m planning.estimate_test_sample_size).
 if __name__ == '__main__':
@@ -31,6 +29,7 @@ from catalog.catalog_loader import load_iscgem
 from catalog.deduplication import keep_one_event_per_cell_year
 from catalog.filters import apply_fixed_filters
 from catalog.geo_grid import CELL_COLUMNS, add_cell_centers
+from type_annotations import EventsWithYearAndCell
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CATALOG = PROJECT_ROOT / 'data' / 'isc-gem-cat.csv'
@@ -53,7 +52,7 @@ class BlockCounts:
     """Cells and astronomical years with at least one such event."""
 
 
-def count_test_block(events: pd.DataFrame) -> BlockCounts:
+def count_test_block(events: EventsWithYearAndCell) -> BlockCounts:
     """Counts the events, the cells and the cell-years of the test block."""
     in_test_block = events['astronomical_year'].between(
         FIRST_TEST_YEAR, LAST_TEST_YEAR

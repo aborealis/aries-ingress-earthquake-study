@@ -4,6 +4,7 @@ from catalog.astronomical_years import add_astronomical_year
 from catalog.geo_grid import add_cell_centers
 from planning.estimate_test_sample_size import BlockCounts, count_test_block
 from tests.events import EventRow, make_events
+from type_annotations import Cell
 
 CELL_1_1 = (0.9, 0.9)
 CELL_3_1 = (2.0, 0.9)
@@ -11,7 +12,7 @@ CELL_1_3 = (0.9, 2.0)
 POINT_DEPTH = 10.0
 
 
-def event(event_id: int, time: str, cell: tuple[float, float]) -> EventRow:
+def event(event_id: int, time: str, cell: Cell) -> EventRow:
     return (event_id, time, cell[0], cell[1], POINT_DEPTH, 5.5)
 
 

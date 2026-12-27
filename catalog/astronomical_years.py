@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import swisseph3 as swe
 
+from type_annotations import Events, EventsWithYear
+
 # Julian day number of 1 January 1970, 0:00 Universal Time: the epoch
 # pandas Timestamp(…, unit='D') counts from.
 JULIAN_DAY_OF_UNIX_EPOCH = 2440587.5
@@ -43,7 +45,7 @@ def _angle_from_zero_aries(day: float) -> float:
     return position[0] if position[0] <= HALF_CIRCLE else position[0] - FULL_CIRCLE
 
 
-def add_astronomical_year(events: pd.DataFrame) -> pd.DataFrame:
+def add_astronomical_year(events: Events) -> EventsWithYear:
     """Adds the astronomical year of each event.
 
     The astronomical year Y lasts from the spring ingress of the year Y to

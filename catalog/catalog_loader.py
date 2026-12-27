@@ -4,15 +4,16 @@ from pathlib import Path
 
 import pandas as pd
 
+from type_annotations import Events
 
-def load_iscgem(path: Path) -> pd.DataFrame:
+
+def load_iscgem(path: Path) -> Events:
     """Reads the catalog and keeps the six columns the study works with.
 
     The catalog file has no header row of its own: it starts with
     comment lines, and the names of the columns stand in the last of them.
-    The returned table keeps the rows of the file in their order and has
-    the columns event_id, time (Universal Time, without time zone),
-    latitude, longitude, depth_km and magnitude.
+    The returned table keeps the rows of the file in their order; its
+    columns are those of Events.
     """
     with open(path, encoding='utf-8') as file:
         comment_lines = 0

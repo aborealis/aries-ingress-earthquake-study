@@ -3,7 +3,6 @@
 from hashlib import md5
 
 import numpy as np
-import pandas as pd
 
 from catalog.astronomical_years import add_astronomical_year
 from catalog.distance import distance_km
@@ -22,20 +21,21 @@ from planning.estimate_pairs_after_pairing import (
 from tests.cells import CELL_A, CELL_B, CELL_C, CELL_D
 from tests.events import EventRow, make_events
 from tests.pairing import YEARS, random_structure
+from type_annotations import Cell, EventsWithYearAndCell
 
 POINT_DEPTH = 10.0
 FIRST_YEAR, LAST_YEAR = 2014, 2021
 
 
-def event(event_id: int, year: int, place: tuple[float, float]) -> EventRow:
+def event(event_id: int, year: int, place: Cell) -> EventRow:
     return (event_id, f'{year}-04-20 03:00', place[0], place[1], POINT_DEPTH, 5.5)
 
 
-def prepare(*rows: EventRow) -> pd.DataFrame:
+def prepare(*rows: EventRow) -> EventsWithYearAndCell:
     return add_astronomical_year(add_cell_centers(make_events(*rows)))
 
 
-def without_a_quiet_year(events: pd.DataFrame) -> int:
+def without_a_quiet_year(events: EventsWithYearAndCell) -> int:
     """The events of the block whose list of quiet years is empty."""
     candidates, _, _ = candidates_of_block(events, FIRST_YEAR, LAST_YEAR)
     return sum(1 for options in candidates if not options)

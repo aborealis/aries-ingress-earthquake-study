@@ -2,16 +2,14 @@
 
 import numpy as np
 
-from planning.estimate_pairs_after_pairing import Cell
+from type_annotations import Candidates, Cells, YearsOfEvents
 
 YEARS = list(range(2014, 2022))
 
 
-def random_structure(generator: np.random.Generator) -> tuple[
-    list[list[int]],  # the candidates of quiet years of each event
-    list[Cell],       # the centre of the cell of each event
-    list[int]         # the year of each event
-]:
+def random_structure(
+    generator: np.random.Generator,
+) -> tuple[Candidates, Cells, YearsOfEvents]:
     """Four hundred events with their cells, years and candidates of quiet years.
 
     The years of the events are drawn at random. The cells repeat every 180
@@ -19,9 +17,9 @@ def random_structure(generator: np.random.Generator) -> tuple[
     an event when it differs from the year of the event, lies within the
     window of three years and is drawn with the probability of one half.
     """
-    cells: list[Cell] = []
-    years_of_events: list[int] = []
-    candidates: list[list[int]] = []
+    cells: Cells = []
+    years_of_events: YearsOfEvents = []
+    candidates: Candidates = []
     for k in range(400):
         cell = (float(2 * k % 90), float(3 * k % 180))
         year = int(generator.choice(YEARS))

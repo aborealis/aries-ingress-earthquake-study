@@ -1,14 +1,15 @@
 """Cells of the geographic grid of locations (article, section 2.1.4)."""
 
 import numpy as np
-import pandas as pd
+
+from type_annotations import Events, EventsWithCell
 
 # --- Geographic grid (article 2.1.4) ---
 CELL_SIZE_DEGREES = 2.0
 CELL_COLUMNS = ['cell_latitude', 'cell_longitude']
 
 
-def add_cell_centers(events: pd.DataFrame) -> pd.DataFrame:
+def add_cell_centers(events: Events) -> EventsWithCell:
     """Adds the coordinates of the centre of the cell holding each event.
 
     The cells are CELL_SIZE_DEGREES by CELL_SIZE_DEGREES and the grid starts

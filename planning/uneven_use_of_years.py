@@ -32,11 +32,11 @@ if __name__ == '__main__':
 
 from planning.estimate_pairs_after_pairing import (
     CATALOG,
-    Cell,
     candidates_of_block,
     free_years,
     load_events,
 )
+from type_annotations import Candidates, Cells, QuietYears, TakenYears, YearsOfEvents
 
 FIRST_YEAR, LAST_YEAR = 2014, 2021
 SEED = 2026
@@ -44,11 +44,12 @@ RUNS = 300
 
 
 def draw_pairs_at_random(
-    candidates: list[list[int]],
-    cells: list[Cell],
-    years_of_events: list[int],
+
+    candidates: Candidates,
+    cells: Cells,
+    years_of_events: YearsOfEvents,
     generator: np.random.Generator,
-) -> list[int | None]:
+) -> QuietYears:
     """The quiet year of each event when every event takes a free year at random.
 
     The events are taken year by year, the cells in a random order. An event
@@ -64,8 +65,8 @@ def draw_pairs_at_random(
     keys = [generator.random() for _ in range(count)]
     order = sorted(range(count), key=lambda i: (
         years_of_events[i], keys[i], i))
-    taken: set[tuple[Cell, int]] = set()
-    quiet: list[int | None] = [None] * count
+    taken: TakenYears = set()
+    quiet: QuietYears = [None] * count
     for i in order:
         free = free_years(candidates[i], cells[i], taken)
         if not free:
@@ -76,11 +77,7 @@ def draw_pairs_at_random(
     return quiet
 
 
-def candidates_of_test_block() -> tuple[
-    list[list[int]],    # admissible years for each event
-    list[Cell],         # cell for each event
-    list[int]           # astronomical year for each event
-]:
+def candidates_of_test_block() -> tuple[Candidates, Cells, YearsOfEvents]:
     """The candidates of the test block, read from the catalog.
 
     The counts of the block are printed.
@@ -95,9 +92,10 @@ def candidates_of_test_block() -> tuple[
 
 
 def mean_use_by_year(
-    candidates: list[list[int]],
-    cells: list[Cell],
-    years_of_events: list[int],
+
+    candidates: Candidates,
+    cells: Cells,
+    years_of_events: YearsOfEvents,
     runs: int,
 ) -> tuple[
     np.ndarray,  # mean event-year counts, indexed from FIRST_YEAR

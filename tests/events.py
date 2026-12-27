@@ -2,6 +2,8 @@
 
 import pandas as pd
 
+from type_annotations import Events
+
 EventRow = tuple[int, str, float, float, float, float]
 """One event: (event_id, time, latitude, longitude, depth_km, magnitude)."""
 
@@ -18,6 +20,6 @@ COLUMN_TYPES: dict[str, str] = {
 }
 
 
-def make_events(*rows: EventRow) -> pd.DataFrame:
+def make_events(*rows: EventRow) -> Events:
     """Builds an event table from rows, in their order."""
     return pd.DataFrame(rows, columns=EVENT_COLUMNS).astype(COLUMN_TYPES)

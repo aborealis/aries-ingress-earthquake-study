@@ -6,7 +6,6 @@ The forecast of the model for a chart is the sum of two parts: one common to
 all charts of its year and one random part of its own. The share of the common
 part in the spread of the forecast is given: 1 means that the forecast depends
 on the year alone, 0 that it does not depend on the year at all.
-year alone, 0 that it does not depend on the year at all.
 
 There is no astrological link in the estimate, so every rejection of the test
 is false. The test is the permutation test by locations of article 4.1.1: the
@@ -44,7 +43,7 @@ from tqdm import tqdm
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from planning.estimate_pairs_after_pairing import Cell, pairs_of_block
+from planning.estimate_pairs_after_pairing import pairs_of_block
 from planning.uneven_use_of_years import (
     FIRST_YEAR,
     LAST_YEAR,
@@ -52,6 +51,7 @@ from planning.uneven_use_of_years import (
     candidates_of_test_block,
     draw_pairs_at_random,
 )
+from type_annotations import Candidates, Cells, YearsOfBlock, YearsOfEvents
 
 LEVEL = 0.025
 SHARES: tuple[float, ...] = (0.01, 0.03, 0.05, 0.1, 0.2, 0.35, 0.5, 1.0)
@@ -62,7 +62,7 @@ PERMUTATIONS = 1000
 
 def forecast(
     share: float,
-    years: list[int],
+    years: YearsOfBlock,
     years_of_examples: np.ndarray,
     generator: np.random.Generator,
 ) -> np.ndarray:  # one forecast per example, in the order of years_of_examples
@@ -221,10 +221,11 @@ def permutation_test(
 
 
 def false_alarms(
-    candidates: list[list[int]],
-    cells: list[Cell],
-    years_of_events: list[int],
-    years: list[int],
+
+    candidates: Candidates,
+    cells: Cells,
+    years_of_events: YearsOfEvents,
+    years: YearsOfBlock,
     shares: tuple[float, ...],
     experiments: int,
     permutations: int,

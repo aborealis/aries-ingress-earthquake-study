@@ -10,6 +10,7 @@ import pandas as pd
 
 from catalog.deduplication import keep_best_event_of_each_group
 from catalog.distance import distance_km
+from type_annotations import Events, RemovedCounts
 
 MIN_MAGNITUDE = 5.5
 MAX_DEPTH_KM = 300.0
@@ -21,17 +22,17 @@ INCOMPLETE_RECORD_COLUMNS = ['time', 'latitude', 'longitude', 'magnitude']
 
 
 def keep_magnitude_at_least(
-    events: pd.DataFrame,
+    events: Events,
     min_magnitude: float = MIN_MAGNITUDE
-) -> pd.DataFrame:
+) -> Events:
     """Keeps the events with magnitude of min_magnitude or more."""
     return events[events['magnitude'] >= min_magnitude]
 
 
 def keep_depth_at_most(
-    events: pd.DataFrame,
+    events: Events,
     max_depth_km: float = MAX_DEPTH_KM
-) -> pd.DataFrame:
+) -> Events:
     """Keeps the events at a depth of max_depth_km or less.
 
     An event without a known depth does not pass.
@@ -39,12 +40,12 @@ def keep_depth_at_most(
     return events[events['depth_km'] <= max_depth_km]
 
 
-def drop_incomplete_records(events: pd.DataFrame) -> pd.DataFrame:
+def drop_incomplete_records(events: Events) -> Events:
     """Removes the records without time, coordinates or magnitude."""
     return events.dropna(subset=INCOMPLETE_RECORD_COLUMNS)
 
 
-def drop_duplicates(events: pd.DataFrame) -> pd.DataFrame:
+def drop_duplicates(events: Events) -> Events:
     """Keeps one record among the records that describe one earthquake.
 
     Two records belong together when their epicentres are less than
@@ -78,29 +79,29 @@ def drop_duplicates(events: pd.DataFrame) -> pd.DataFrame:
 
 
 def keep_within_latitude_band(
-    events: pd.DataFrame,
+    events: Events,
     max_abs_latitude: float = MAX_ABS_LATITUDE
-) -> pd.DataFrame:
+) -> Events:
     """Keeps the events with |latitude| below max_abs_latitude."""
     return events[events['latitude'].abs() < max_abs_latitude]
 
 
 def apply_fixed_filters(
-    events: pd.DataFrame,
-) -> tuple[pd.DataFrame, dict[str, int]]:
+    events: Events,
+) -> tuple[Events, RemovedCounts]:
     """Applies the fixed filters one after another, as in article 2.1.2.
 
     Returns the events that pass all of them and, for each filter, the
     number of records it removed.
     """
-    filters: tuple[tuple[str, Callable[[pd.DataFrame], pd.DataFrame]], ...] = (
+    filters: tuple[tuple[str, Callable[[Events], Events]], ...] = (
         ('smaller than Mw 5.5', keep_magnitude_at_least),
         ('deeper than 300 km', keep_depth_at_most),
         ('incomplete records', drop_incomplete_records),
         ('duplicate records', drop_duplicates),
         ('at |latitude| of 55° and beyond', keep_within_latitude_band),
     )
-    removed: dict[str, int] = {}
+    removed: RemovedCounts = {}
     remaining = events
     for removed_name, keep_passing in filters:
         passing = keep_passing(remaining)
