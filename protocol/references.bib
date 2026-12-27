@@ -1,12 +1,17 @@
-% Bibliography of the protocol, laid out on 2026-12-24.
-% Every article entry was checked against Crossref on that day (DOI resolves,
-% authors, journal, volume, issue, pages). The catalogue entry carries the
-% version number the protocol names; the DOI record has no year of its own.
-% Read by BibTeX with the apacite style.
+% Bibliography of the protocol, laid out on 2026-12-24 and extended on 2026-12-27.
+% The entries with a DOI were checked against Crossref on those days (DOI resolves,
+% authors, journal or publisher, volume, issue, pages). The articles of Correlation
+% are taken from the issues themselves and from the author's published lists. The
+% other entries without a DOI are given as their publishers print them. The catalogue
+% entry carries the version number the protocol names; the DOI record has no year
+% of its own. Article titles stand in sentence case; a word that keeps its capitals
+% is braced. Read by BibTeX with the apacite style.
+
+% ---- Seismology
 
 @article{zaliapin2008,
   author  = {Zaliapin, Ilya and Gabrielov, Andrei and Keilis-Borok, Vladimir and Wong, Henry},
-  title   = {Clustering Analysis of Seismicity and Aftershock Identification},
+  title   = {Clustering analysis of seismicity and aftershock identification},
   journal = {Physical Review Letters},
   year    = {2008},
   volume  = {101},
@@ -17,7 +22,7 @@
 
 @article{zaliapin2013,
   author  = {Zaliapin, Ilya and Ben-Zion, Yehuda},
-  title   = {Earthquake Clusters in Southern {California} {I}: Identification and Stability},
+  title   = {Earthquake clusters in southern {California} {I}: Identification and stability},
   journal = {Journal of Geophysical Research: Solid Earth},
   year    = {2013},
   volume  = {118},
@@ -28,7 +33,7 @@
 
 @article{zaliapin2020,
   author  = {Zaliapin, Ilya and Ben-Zion, Yehuda},
-  title   = {Earthquake Declustering Using the Nearest-Neighbor Approach in Space-Time-Magnitude Domain},
+  title   = {Earthquake declustering using the nearest-neighbor approach in space-time-magnitude domain},
   journal = {Journal of Geophysical Research: Solid Earth},
   year    = {2020},
   volume  = {125},
@@ -39,7 +44,7 @@
 
 @article{digiacomo2018,
   author  = {Di Giacomo, Domenico and Engdahl, E. Robert and Storchak, Dmitry A.},
-  title   = {The {ISC-GEM} Earthquake Catalogue (1904--2014): Status after the Extension Project},
+  title   = {The {ISC-GEM} earthquake catalogue (1904--2014): Status after the extension project},
   journal = {Earth System Science Data},
   year    = {2018},
   volume  = {10},
@@ -56,6 +61,240 @@
   url          = {https://doi.org/10.31905/D808B825}
 }
 
+% ---- Methodology
+
+@article{bamber1975,
+  author  = {Bamber, Donald},
+  title   = {The area above the ordinal dominance graph and the area below the receiver operating characteristic graph},
+  journal = {Journal of Mathematical Psychology},
+  year    = {1975},
+  volume  = {12},
+  number  = {4},
+  pages   = {387--415},
+  doi     = {10.1016/0022-2496(75)90001-2}
+}
+
+@book{egan1975,
+  author    = {Egan, James P.},
+  title     = {Signal detection theory and {ROC} analysis},
+  publisher = {Academic Press},
+  year      = {1975}
+}
+
+@article{hanley1982,
+  author  = {Hanley, J. A. and McNeil, B. J.},
+  title   = {The meaning and use of the area under a receiver operating characteristic ({ROC}) curve},
+  journal = {Radiology},
+  year    = {1982},
+  volume  = {143},
+  number  = {1},
+  pages   = {29--36},
+  doi     = {10.1148/radiology.143.1.7063747}
+}
+
+@article{fawcett2006,
+  author  = {Fawcett, Tom},
+  title   = {An introduction to {ROC} analysis},
+  journal = {Pattern Recognition Letters},
+  year    = {2006},
+  volume  = {27},
+  number  = {8},
+  pages   = {861--874},
+  doi     = {10.1016/j.patrec.2005.10.010}
+}
+
+@book{fisher1935,
+  author    = {Fisher, Ronald A.},
+  title     = {The design of experiments},
+  publisher = {Oliver \& Boyd},
+  year      = {1935}
+}
+
+@article{pitman1937,
+  author  = {Pitman, E. J. G.},
+  title   = {Significance tests which may be applied to samples from any populations},
+  journal = {Supplement to the Journal of the Royal Statistical Society},
+  year    = {1937},
+  volume  = {4},
+  number  = {1},
+  pages   = {119--130},
+  doi     = {10.2307/2984124}
+}
+
+@article{ernst2004,
+  author  = {Ernst, Michael D.},
+  title   = {Permutation methods: A basis for exact inference},
+  journal = {Statistical Science},
+  year    = {2004},
+  volume  = {19},
+  number  = {4},
+  pages   = {676--685},
+  doi     = {10.1214/088342304000000396}
+}
+
+@article{phipson2010,
+  author  = {Phipson, Belinda and Smyth, Gordon K.},
+  title   = {Permutation {P}-values should never be zero: Calculating exact {P}-values when permutations are randomly drawn},
+  journal = {Statistical Applications in Genetics and Molecular Biology},
+  year    = {2010},
+  volume  = {9},
+  number  = {1},
+  pages   = {Article 39},
+  doi     = {10.2202/1544-6115.1585}
+}
+
+@article{hemerik2018,
+  author  = {Hemerik, Jesse and Goeman, Jelle},
+  title   = {Exact testing with random permutations},
+  journal = {{TEST}},
+  year    = {2018},
+  volume  = {27},
+  number  = {4},
+  pages   = {811--825},
+  doi     = {10.1007/s11749-017-0571-1}
+}
+
+@article{winkler2014,
+  author  = {Winkler, Anderson M. and Ridgway, Gerard R. and Webster, Matthew A. and Smith, Stephen M. and Nichols, Thomas E.},
+  title   = {Permutation inference for the general linear model},
+  journal = {NeuroImage},
+  year    = {2014},
+  volume  = {92},
+  pages   = {381--397},
+  doi     = {10.1016/j.neuroimage.2014.01.060}
+}
+
+@article{efron1979,
+  author  = {Efron, B.},
+  title   = {Bootstrap methods: Another look at the jackknife},
+  journal = {The Annals of Statistics},
+  year    = {1979},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  doi     = {10.1214/aos/1176344552}
+}
+
+@book{efron1993,
+  author    = {Efron, Bradley and Tibshirani, Robert J.},
+  title     = {An introduction to the bootstrap},
+  publisher = {Springer},
+  year      = {1993},
+  doi       = {10.1007/978-1-4899-4541-9}
+}
+
+@article{kunsch1989,
+  author  = {K{\"u}nsch, Hans R.},
+  title   = {The jackknife and the bootstrap for general stationary observations},
+  journal = {The Annals of Statistics},
+  year    = {1989},
+  volume  = {17},
+  number  = {3},
+  pages   = {1217--1241},
+  doi     = {10.1214/aos/1176347265}
+}
+
+@article{field2007,
+  author  = {Field, C. A. and Welsh, A. H.},
+  title   = {Bootstrapping clustered data},
+  journal = {Journal of the Royal Statistical Society: Series B (Statistical Methodology)},
+  year    = {2007},
+  volume  = {69},
+  number  = {3},
+  pages   = {369--390},
+  doi     = {10.1111/j.1467-9868.2007.00593.x}
+}
+
+@article{bonferroni1936,
+  author  = {Bonferroni, Carlo E.},
+  title   = {Teoria statistica delle classi e calcolo delle probabilit{\`a}},
+  journal = {Pubblicazioni del R. Istituto Superiore di Scienze Economiche e Commerciali di Firenze},
+  year    = {1936},
+  volume  = {8},
+  pages   = {3--62}
+}
+
+@article{pedregosa2011,
+  author  = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l and Gramfort, Alexandre and Michel, Vincent and Thirion, Bertrand and Grisel, Olivier and Blondel, Mathieu and Prettenhofer, Peter and Weiss, Ron and Dubourg, Vincent and Vanderplas, Jake and Passos, Alexandre and Cournapeau, David and Brucher, Matthieu and Perrot, Matthieu and Duchesnay, {\'E}douard},
+  title   = {Scikit-learn: Machine learning in {Python}},
+  journal = {Journal of Machine Learning Research},
+  year    = {2011},
+  volume  = {12},
+  pages   = {2825--2830}
+}
+
+@article{friedman2001,
+  author  = {Friedman, Jerome H.},
+  title   = {Greedy function approximation: A gradient boosting machine},
+  journal = {The Annals of Statistics},
+  year    = {2001},
+  volume  = {29},
+  number  = {5},
+  pages   = {1189--1232},
+  doi     = {10.1214/aos/1013203451}
+}
+
+@article{friedman2002,
+  author  = {Friedman, Jerome H.},
+  title   = {Stochastic gradient boosting},
+  journal = {Computational Statistics \& Data Analysis},
+  year    = {2002},
+  volume  = {38},
+  number  = {4},
+  pages   = {367--378},
+  doi     = {10.1016/S0167-9473(01)00065-2}
+}
+
+@book{hosmer2013,
+  author    = {Hosmer, David W. and Lemeshow, Stanley and Sturdivant, Rodney X.},
+  title     = {Applied logistic regression},
+  edition   = {3},
+  publisher = {Wiley},
+  year      = {2013},
+  doi       = {10.1002/9781118548387}
+}
+
+@article{nosek2018,
+  author  = {Nosek, Brian A. and Ebersole, Charles R. and DeHaven, Alexander C. and Mellor, David T.},
+  title   = {The preregistration revolution},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2018},
+  volume  = {115},
+  number  = {11},
+  pages   = {2600--2606},
+  doi     = {10.1073/pnas.1708274114}
+}
+
+@article{gelman2014,
+  author  = {Gelman, Andrew and Loken, Eric},
+  title   = {The statistical crisis in science},
+  journal = {American Scientist},
+  year    = {2014},
+  volume  = {102},
+  number  = {6},
+  pages   = {460},
+  doi     = {10.1511/2014.111.460}
+}
+
+@article{chambers2022,
+  author  = {Chambers, Christopher D. and Tzavella, Loukia},
+  title   = {The past, present and future of registered reports},
+  journal = {Nature Human Behaviour},
+  year    = {2022},
+  volume  = {6},
+  number  = {1},
+  pages   = {29--42},
+  doi     = {10.1038/s41562-021-01193-7}
+}
+
+@misc{swisseph,
+  author       = {{Astrodienst}},
+  title        = {{Swiss Ephemeris}},
+  year         = {2026},
+  howpublished = {Computer software, Version 3.02},
+  url          = {https://www.astro.com/swisseph/swephinfo_e.htm}
+}
+
 @book{seberlee2003,
   author    = {Seber, George A. F. and Lee, Alan J.},
   title     = {Linear Regression Analysis},
@@ -63,4 +302,91 @@
   publisher = {Wiley},
   year      = {2003},
   doi       = {10.1002/9780471722199}
+}
+
+% ---- Astrology and earlier studies of it
+
+@book{morinus1661,
+  author  = {Morinus, Jean-Baptiste},
+  title   = {{Astrologia Gallica}},
+  address = {The Hague},
+  year    = {1661}
+}
+
+@book{dean1977,
+  author    = {Dean, Geoffrey A. and Mather, Arthur},
+  title     = {Recent advances in natal astrology},
+  publisher = {Analogic},
+  year      = {1977}
+}
+
+@article{currey2021,
+  author  = {Currey, R.},
+  title   = {The {New York} suicide study: Reconsidered and reversed},
+  journal = {Correlation},
+  year    = {2021},
+  volume  = {34},
+  number  = {1},
+  pages   = {31--57}
+}
+
+@article{currey2022,
+  author  = {Currey, R.},
+  title   = {Meta-analysis of {Recent Advances in Natal Astrology} using a universal effect size},
+  journal = {Correlation},
+  year    = {2022},
+  volume  = {34},
+  number  = {2},
+  pages   = {51--53}
+}
+
+@article{press1978,
+  author  = {Press, N.},
+  title   = {An astrological suicide study},
+  journal = {Journal of Geocosmic Research},
+  year    = {1978},
+  volume  = {2},
+  number  = {2},
+  pages   = {23--33}
+}
+
+@article{stedall2026,
+  author  = {Stedall, Tom and Martin, Carolina},
+  title   = {The gods of war: An extended statistical analysis of planetary alignments and the outbreak of war},
+  journal = {Correlation},
+  year    = {2026},
+  volume  = {38},
+  number  = {2},
+  pages   = {67--88}
+}
+
+@article{carlson1985,
+  author  = {Carlson, Shawn},
+  title   = {A double-blind test of astrology},
+  journal = {Nature},
+  year    = {1985},
+  volume  = {318},
+  number  = {6045},
+  pages   = {419--425},
+  doi     = {10.1038/318419a0}
+}
+
+@article{borealis2024,
+  author  = {Borealis, A.},
+  title   = {Pilot study of predicting the timing of events using horary astrology methods},
+  journal = {Correlation},
+  year    = {2024},
+  volume  = {36},
+  number  = {2},
+  pages   = {69--74}
+}
+
+@article{borealis2026,
+  author  = {Borealis, A.},
+  title   = {A statistical test of primary directions in predicting violent death: A null result?},
+  journal = {Correlation},
+  year    = {2026},
+  volume  = {38},
+  number  = {2},
+  pages   = {89--102}
 }
