@@ -8,9 +8,9 @@ To test this hypothesis, we construct matched pairs of observations. Each year i
 
 Next, we calculate a chart of the Sun\textquotesingle s ingress into 0° Aries for each active and quiet year. We then convert the astrological characteristics of these charts into numerical features that describe how the houses of the chart influence each other, and the resulting state of each house. To control for temporal confounding, we subsequently remove from these features the component that can be explained by purely temporal patterns. One example is the increase in the number of recorded earthquakes over time as seismic monitoring networks become more extensive.
 
-Two machine learning models are trained on the resulting residual features: a linear model consisting of a single neuron and a small neural network. The single-neuron model is designed to identify simple linear relationships between astrological features and earthquakes. These relationships can subsequently be interpreted. The neural network, in contrast, can identify more complex nonlinear relationships that are generally difficult for humans to recognize but may be readily detected by artificial intelligence.
+Two machine learning models are trained on the resulting residual features: logistic regression and gradient boosting, a model made of many simple decision rules. Logistic regression is designed to identify simple linear relationships between astrological features and earthquakes. These relationships can subsequently be interpreted. It receives only the features that differ on the positive and the negative examples of the whole training set, and this difference is larger than chance allows. Gradient boosting, in contrast, can identify more complex nonlinear relationships that are generally difficult for humans to recognize but may be readily detected by artificial intelligence.
 
-The underlying idea of the experiment is straightforward. If a relationship between astrological features and earthquakes exists and is sufficiently pronounced, the selected models may be able to detect it. In that case, the models should be able to predict earthquake years and quiet years in the test data. However, a negative prediction result does not rule out the existence of an astrological relationship. Such a relationship may still exist but remain undetected by the selected procedure.
+The underlying idea of the experiment is straightforward. If a relationship between astrological features and earthquakes exists and is sufficiently pronounced, the selected models may be able to detect it. In that case, the models should be able to predict earthquake years and quiet years in the test data. However, a negative prediction result does not rule out the existence of such a relationship. Such a relationship may still exist and remain undetected in this experiment.
 
 The models are initially trained on data covering 1960--2006. The trained models then produce preliminary predictions for the period 2007--2012. These predictions serve a purely technical purpose: they are used to select the optimal settings for the machine learning process itself. Once the final settings have been selected, both models are trained again on the full dataset covering 1960--2012.
 
@@ -18,7 +18,7 @@ The final evaluation of the predictive performance of the trained models is cond
 
 For each year and location, a trained model predicts the probability of a mainshock occurring. Model performance is evaluated using the ROC-AUC metric, which measures how often the predicted probability is higher for earthquake years than for quiet years in the test sample. An AUC of 0.5 corresponds to random guessing, while an AUC of 1 represents perfect discrimination. In the latter case, the model assigns a higher probability to every earthquake year than to every quiet year in the entire test sample.
 
-The better a model identifies an underlying astrological relationship between ingress charts and earthquakes, the better its predictions should be on the test sample and the higher its AUC should be. Thus, AUC effectively indicates the strength of the astrological signal detected in the experiment.
+The better a model identifies an underlying relationship (presumably astrological in nature) between ingress charts and earthquakes, the better its predictions should be on the test sample and the higher its AUC should be. Thus, AUC effectively indicates the strength of the relationship detected in the experiment.
 
 A permutation test is used to assess whether the observed AUC could have arisen by chance. The uncertainty of the AUC estimate is assessed using bootstrap resampling. To control for geographic confounding, both procedures account for the grouping of observations into earthquake-year/quiet-year pairs associated with the same seismic location.
 
@@ -58,9 +58,11 @@ Can we experimentally determine whether astrological features contain predictive
 
 If the trained models assign higher probabilities to mainshock years than to quiet years in the test sample, this would indicate that the models have detected a relationship between the astrological features and earthquakes.
 
-Throughout this article, we will often refer to such a relationship as a \emph{signal}. We will use the term \emph{astrological signal strength} to describe the strength of this relationship as expressed through the predictive performance, measured by the model\textquotesingle s AUC.
+Throughout this article, we will often refer to such a relationship---presumably astrological in nature---as a \emph{signal}. We will use the term \emph{signal level} to describe the strength of this relationship, expressed as the forecast accuracy AUC that the model demonstrates.
 
 However, even a successful result would apply only to the subset of astrological features that pass the preliminary selection procedure described in Section 2.3.10. We will refer to these features as \emph{residual features}. The conclusion would also be limited to the selected earthquake catalogue, chart encoding method, and historical period. It would not establish a causal relationship between planetary influences and earthquakes, nor would it justify automatically extending the findings to other historical periods, catalogues, or methods of encoding ingress charts.
+
+Statistical tests of astrology have been made before \citep{borealis2024,borealis2026,carlson1985,currey2021,currey2022,dean1977,press1978,stedall2026}.
 
 \subsection{1.2. Hypotheses to Be Tested}\label{hypotheses-to-be-tested}
 
@@ -92,26 +94,28 @@ Before conducting the experiment, we specify and fix the following elements in a
 \item
   The procedure for removing temporal confounding.
 \item
+  The rule for selecting, for logistic regression, the features that differ in all the positive and the negative examples in the training set.
+\item
   The architectures of the two machine learning models, their predefined hyperparameter search spaces, and the rules used to select hyperparameters during model tuning.
 \item
   The methods used to calculate predictive performance (AUC), the 95\% confidence interval, and the \(p\)-value.
 \item
   A single, predefined rule for reaching the final decision.
 \item
-  The rule for checking the entire experiment on data without signal.
+  The rules of the two checks of the experiment before the final evaluation: on data without signal and on data with a planted signal of known strength.
 \end{enumerate}
 
 The test sample is used exactly once, for a single final evaluation of the models according to the rules established in advance.
 
-Without such preregistration, there is a risk of \emph{p-hacking}: repeatedly adjusting the parameters of a study in response to known results in order to obtain a more favourable conclusion.
+Without such preregistration, there is a risk of \emph{p-hacking}: repeatedly adjusting the parameters of a study in response to known results in order to obtain a more favourable conclusion \citep{gelman2014}.
 
-For example, a researcher might test one magnitude threshold and then another, try different feature sets, modify the neural network architecture, and ultimately report only the version that produces the smallest \(p\)-value. Even if each individual statistical test is conducted correctly and produces a statistically significant result, repeatedly exploring different experimental settings increases the probability that the apparent finding is simply due to chance.
+For example, a researcher might test one magnitude threshold and then another, try different feature sets, modify the settings of boosting, and ultimately report only the version that produces the smallest \(p\)-value. Even if each individual statistical test is conducted correctly and produces a statistically significant result, repeatedly exploring different experimental settings increases the probability that the apparent finding is simply due to chance.
 
-Preregistration---that is, specifying all experimental rules and decision criteria in the protocol before conducting the analysis---protects against this scenario. It makes it possible to compare the analysis actually performed with the original research plan and identify any deviations from it.
+Preregistration---that is, specifying all experimental rules and decision criteria in the protocol before conducting the analysis---protects against this scenario. It makes it possible to compare the analysis actually performed with the original research plan and identify any deviations from it \citep{chambers2022,nosek2018}.
 
 \subsection{1.4. Key Machine Learning and Statistical Terms}\label{key-machine-learning-and-statistical-terms}
 
-Before describing the procedure, let us introduce several terms. They will recur throughout the text, so it is useful to clarify from the outset exactly what we mean by them.
+Before describing the experiment, let us introduce several terms. They will recur throughout the text, so it is useful to clarify from the outset exactly what we mean by them.
 
 \begin{itemize}
 \tightlist
@@ -134,7 +138,7 @@ Before describing the procedure, let us introduce several terms. They will recur
 \item
   \textbf{Training set} --- the portion of the data used to train the model, that is, to adjust the numerical constants in its matrix transformations.
 \item
-  \textbf{Hyperparameters} --- settings specified before training that determine the model\textquotesingle s structure or the training process itself. Examples include the regularization strength, the number of neurons, the learning rate, and the maximum number of iterations.
+  \textbf{Hyperparameters} --- settings specified before training that determine the model\textquotesingle s structure or the training process itself. Examples include the regularization strength, the number of decision rules of boosting, the learning rate, and the maximum number of iterations.
 \item
   \textbf{Validation set} --- the portion of the data used to select hyperparameters. These data are not used in the final evaluation of model performance.
 \item
@@ -144,9 +148,13 @@ Before describing the procedure, let us introduce several terms. They will recur
 \item
   \textbf{Regularization} --- a method of limiting model complexity by imposing a penalty on large values of the numerical constants in the matrices used for mathematical transformations. It helps reduce the risk of overfitting, a situation in which a model adapts too closely to the characteristics of the training set, including random patterns.
 \item
+  \textbf{Gradient boosting} --- a model made of many simple decision rules. Each rule is a small tree of questions about the feature values with several outcomes; each next rule corrects the error left by the previous ones.
+\item
+  \textbf{Selection of the features that differ in all the positive and the negative examples} --- a step of data preparation for logistic regression: of all the features, only those remain that differ on the positive and the negative examples more than chance allows.
+\item
   \textbf{Predicted probability of a mainshock} --- a number between 0 and 1 that a trained model outputs for an individual example. The higher the value, the more likely the model considers it that the given year at the given location is a mainshock year.
 \item
-  \textbf{ROC-AUC} --- a numerical measure of a model\textquotesingle s predictive performance. An AUC value of 0.5 corresponds to random guessing, while an AUC of 1 represents a perfect result: the model assigns a higher probability to every year containing an earthquake than to every quiet year in the test set. The same quantity can also be viewed as a measure of the strength of the astrological signal that the model was able to detect during training. The stronger the astrological signal, the better the trained model predicts earthquakes and the higher its AUC.
+  \textbf{ROC-AUC} --- a numerical measure of a model\textquotesingle s predictive performance. An AUC value of 0.5 corresponds to random guessing, while an AUC of 1 represents a perfect result: the model assigns a higher probability to every year containing an earthquake than to every quiet year in the test set. The same quantity can also be viewed as a measure of the strength of a relationship (presumably astrological in nature) that the model was able to detect during training. The stronger the signal, the better the trained model predicts earthquakes and the higher its AUC.
 \item
   \textbf{Bootstrap} --- a method for estimating the uncertainty of the AUC obtained in the final test. The bootstrap method involves repeatedly generating new samples from the available data and recalculating the AUC. In this experiment, each new sample is created by randomly selecting entire locations together with all the pairs of examples associated with them. Thus, whole groups of pairs are resampled rather than individual examples.
 \item
@@ -212,7 +220,7 @@ Two additional symbols will appear throughout the text:
 \item
   We then fix the selected hyperparameter values and retrain both models on the full training data block covering 1960--2012.
 \item
-  Before proceeding to the final evaluation, we make sure that the procedure does not find a relationship where there is certainly none: we run the entire experiment many times on data without signal for the years 1960--2012 and count how often it accepts \(H_1\) (Section 4.2).
+  Before proceeding to the final evaluation, we check the experiment itself twice on the data for the years 1960--2012. First, we make sure that it does not find a relationship where there is certainly none: we run the entire experiment many times on data without signal and count how often it accepts \(H_1\) (Section 4.2). Then we make sure that it finds a relationship where we have planted one: we run the entire experiment many times on data with a signal of known strength and count how often it accepts \(H_1\) (Section 4.3). This is needed in order to know in advance how to read the outcome of the main experiment. If the experiment does not invent a relationship where there is none, a positive result is not explained by the design of the experiment itself. If the experiment finds the planted signal in almost every simulation, a negative result means that there is no relationship of this strength or stronger in the data. The second check also tests the code: a signal that we planted ourselves can be lost only because of an error in the code or in the design of the experiment.
 \item
   After that, we conduct the experiment itself exactly once: we measure the models\textquotesingle{} predictive performance (that is, their AUC) on the test set. We then perform statistical calculations to assess:
 
@@ -370,7 +378,7 @@ To the left of this point, the clustered component predominates; to the right, t
 
 The first event in a data block has no preceding event, so its \(\eta\) value is undefined. Such an event is always labelled as a mainshock: it cannot be an aftershock if there is no preceding event.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-01.pdf}
 \caption{\emph{Commentary on the figure: The horizontal axis shows log₁₀η (with values displayed as powers of ten: 10⁻², 10⁰, 10², etc.). The vertical axis shows the density \(f(\eta)\): the proportion of events with a given value of η. Each event is matched to its nearest predecessor, so the distribution is constructed from one η value per event. The two peaks represent the two clusters: \(f_1(\eta)\) corresponds to small η values (aftershocks), while \(f_2(\eta)\) corresponds to large η values (main events). The threshold \(\eta_c\) is the trough between the two peaks, where the weighted component densities are equal. Events to its left are classified as aftershocks, and those to its right as mainshocks.}}
@@ -539,7 +547,7 @@ Years
 \bottomrule\noalign{}
 \endlastfoot
 Training block & During model tuning: estimating declustering parameters, constructing pairs, preprocessing features, and then preliminarily training each model for every predefined hyperparameter configuration in order to select the optimal hyperparameters & 1960--2006 \\
-Validation block & Comparing the performance of the preliminarily trained models using AUC. For each of the two models, we select the hyperparameter values that produce the highest AUC. This determines the regularization strength used to reduce the risk of overfitting in both models; for the neural network, it also determines the learning rate and number of neurons. The block itself is not used for preliminary training & 2007--2012 \\
+Validation block & Comparing the performance of the preliminarily trained models using AUC. For each of the two models, we select the hyperparameter values that produce the highest AUC. This determines the regularization strength used to reduce the risk of overfitting in both models; for boosting, it also determines the number of trees, the learning rate, and the number of leaves. The block itself is not used for preliminary training & 2007--2012 \\
 Full training block & Final model training using the selected and fixed hyperparameters & 1960--2012 \\
 Temporal gap & A separating year that is used neither as an event year \(Y\) nor as a control year \(Y'\). It is not used for training or evaluation & 2013 \\
 Test block & Measuring the final predictive performance of the models (AUC) & 2014--2021 \\
@@ -745,7 +753,7 @@ A chain has two properties, for the sake of which the pairs are composed in exac
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Balance by years.} Within a chain, every year stands in the "Quiet year" column as many times as in the "Mainshock year" column. Therefore, over all the chains together, every year of the block serves as a quiet year exactly as many times as it was a mainshock year (at different locations). This removes the danger described above: even if a model that cannot make forecasts, by pure chance, starts to prefer year \(A\) as more likely for earthquakes in all locations, its AUC remains equal to 0.5---the structure of the data in the matching of pairs cannot cause false positive results of the experiment.
+  \textbf{Balance by years.} Within a chain, every year stands in the "Quiet year" column as many times as in the "Mainshock year" column. Therefore, over all the chains together, every year of the block serves as a quiet year exactly as many times as it was a mainshock year (at different locations). This removes the danger described above: even if a model that cannot make forecasts, by pure chance, starts to prefer year \(A\) as more likely for earthquakes in all locations, its AUC remains equal to 0.5---an imbalance in the number of examples by year in the matching of pairs cannot cause false positive results of the experiment.
 \item
   \textbf{Pairs are counted by events.} Every event of a chain together with its quiet year forms a pair---one positive and one negative example. A chain of two events gives two pairs, of three---three.
 \end{itemize}
@@ -898,7 +906,7 @@ The following settings are fixed:
 \item
   the seven traditional planets: Sun, Moon, Mercury, Venus, Mars, Jupiter, and Saturn;
 \item
-  Swiss Ephemeris, version 3.02.00, reached from Python through the pyswisseph3 package in the version fixed in the dependency file of the repository; its planetary positions are a compressed form of the JPL DE441 astronomical ephemeris;
+  Swiss Ephemeris \citep{swisseph}, version 3.02.00, reached from Python through the pyswisseph3 package in the version fixed in the dependency file of the repository; its planetary positions are a compressed form of the JPL DE441 astronomical ephemeris;
 \item
   the orb, aspect, and encoding rules described below.
 \end{itemize}
@@ -945,7 +953,7 @@ These correspond, respectively, to the conjunction (mathematically, we treat the
 
 Once a particular aspect \(a\) has been specified, we use the shorthand notation \(\lambda'_p=\lambda'_{p,a}\) below.
 
-The aspect orb radii are taken from Morinus:
+The aspect orb radii are taken from \citet{morinus1661}:
 
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}ll@{}}
@@ -1383,7 +1391,7 @@ The \emph{total state} of a house is the sum of the connections that the house r
 T_h=\sum_{k\ne h}L_{k\to h}\in[-11,11].
 \]
 
-It is positive when the constructive influences on the house prevail and negative when the destructive ones prevail. The total state is a sum of the connections and could, in principle, be assembled by the model itself. However, a linear model would need eleven separate coefficients of equal sign for each house to do so, and every coefficient is penalized by regularization on its own. The total state is therefore supplied to the model as a feature of its own.
+It is positive when the constructive influences on the house prevail and negative when the destructive ones prevail. The total state is a sum of the connections and could, in principle, be assembled by the model itself. However, logistic regression would need eleven separate coefficients of equal sign for each house to do so, and every coefficient is penalized by regularization on its own. The total state is therefore supplied to the model as a feature of its own.
 
 \paragraph{What the Encoding Leaves Out}\label{what-the-encoding-leaves-out}
 
@@ -1475,7 +1483,7 @@ Application
 3. Normalization & Calculate the means and standard deviations of the features after calendar correction & Subtract the corresponding means from feature values and divide by the standard deviations \\
 \end{longtable}
 
-\textbf{Important clarification:} At all three steps, the fitting procedure is performed exclusively on training data. If, for example, we used all years, including the test years, to calculate the mean value of a feature column, information from the test set would already have influenced the preprocessing of the data that the model receives during testing. This would be a classic case of \emph{data leakage}, potentially leading to an overestimation of model performance.
+\textbf{Important clarification:} At all steps, the fitting procedure is performed exclusively on training data. If, for example, we used all years, including the test years, to calculate the mean value of a feature column, information from the test set would already have influenced the preprocessing of the data that the model receives during testing. This would be a classic case of \emph{data leakage}, potentially leading to an overestimation of model performance.
 
 In this study, we perform the complete feature-preprocessing cycle 2 times:
 
@@ -1500,7 +1508,7 @@ Model tuning & Training block, 1960--2006 & Training block, 1960--2006, and vali
 Final training (after the hyperparameters have been fixed) & Full training block, 1960--2012 & Full training block, 1960--2012, and test block, 2014--2021 \\
 \end{longtable}
 
-The individual preprocessing steps are described below.
+The individual preprocessing steps are described below. Both models pass through the first three steps. The fourth step---the selection of the features that differ in all the positive and the negative examples---is passed by logistic regression only.
 
 \textbf{Step 1a. Removing Columns with Constant Values}
 
@@ -1555,7 +1563,7 @@ Even after feature selection, some features change slowly and smoothly over time
 An additional step is therefore required: we subtract from each feature the component that can be predicted using a predefined calendar model, that is, a smooth function of the year. In the figure, the original feature \(x(t)\), represented by blue points, is decomposed into the calendar estimate \(\hat{x}(t)\), represented by the smooth red curve, and the residual \(r(t)=x(t)-\hat{x}(t)\), which represents the deviations of the blue points from the red curve.
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=88mm]{figures/fig-02.pdf}
 \end{figure}
@@ -1624,21 +1632,43 @@ z=\frac{r+0.2}{0.4}.
 
 This formula is applied even if the mean and standard deviation of the feature in the next block differ from those in the training block.
 
-This procedure is known as \(z\)-normalization. As a result, the model receives features that have been selected, corrected, and normalized.
+This procedure is known as \(z\)-normalization. As a result, boosting receives features that have been selected, corrected, and normalized. Logistic regression passes through one more step.
+
+\textbf{Step 4. Selection of the features that differ in all the positive and the negative examples} (for logistic regression only).
+
+After the three steps, logistic regression receives not all the features but only those that differ in all the positive and the negative examples of the training set. The reason is the following. Logistic regression has one weight for each feature. When there are about a hundred and fifty features and almost none of them differs in the positive and the negative examples, the weights of the noise features in the training data differ from zero only by chance. On new data these weights add random noise to the forecast, and the weak link of the real feature is lost in this noise. After the selection of features, logistic regression sees only the significant features, and the noise hardly interferes.
+
+For each feature, its mean values in the mainshock years and in the quiet years are compared on the training block: if the difference of the means is larger than the random spread, the feature stays. For example, the mean of a feature turned out to be 0.31 in the mainshock years and 0.28 in the quiet years. It is not known in advance whether this is a significant difference of the means or a random spread around a true mean that is the same for all examples and unknown to us. If such a difference (0.31 − 0.28 = 0.03) arises by chance in 40 cases out of 100 around some common mean, the feature is dropped; if in 3 cases out of 1000, it stays. The boundary between them is 1 case out of 100: the feature stays if chance gives such a difference more rarely.
+
+Formally, the difference is tested numerically by the so-called F-test\footnote{The F-test is the ratio of two numbers. The first shows how far the means of the groups have moved apart; the second shows how widely the values of the feature are spread inside the groups. If in fact the means are equal, this ratio differs from one only by chance, and its distribution is known. The share of cases is computed from it: 40 out of 100 or 3 out of 1000 in the example above. The letter F stands for Ronald Fisher. The distribution is derived for a feature with a normal spread; for our features it is an approximation, and the no-signal check (Section 4.2) shows whether this leads to false results.}; in the scikit-learn library this is the selection \texttt{SelectFpr} with the criterion \texttt{f\_classif} at the level 0.01.
+
+Like the other steps, the selection is carried out on the training block only: the list of the remaining features is drawn up from it. The same list is then applied to the validation and test blocks: the same columns stay in them. The list must not be drawn up anew from the validation or test data.
+
+If no feature remains after the selection, logistic regression is not trained; this case is described in Section 3.2.
+
+Gradient boosting (Section 3.3.2) receives all the features after the three steps, without the selection. The selection keeps only the features that, taken one by one, differ in all the positive and the negative examples. And boosting is needed precisely to find links that are not visible in any single feature.
 
 \section{3. Tuning the Two Models on the Validation Set}\label{tuning-the-two-models-on-the-validation-set}
 
 \subsection{3.1. Why Two Models Are Needed}\label{why-two-models-are-needed}
 
-The linear model (consisting of a single neuron) and the neural network address slightly different questions when applied to the same set of features:
+Logistic regression and gradient boosting address slightly different questions. Logistic regression receives only the features that differ in all the positive and the negative examples (Section 2.3.10), and boosting receives all the features:
 
 \begin{itemize}
 \tightlist
 \item
-  The linear model adds together the contributions of individual features. Each feature contributes to the final probability forecast, and the sign and magnitude of its weight indicate the direction in which it shifts that forecast. For example, we may find that, all else being equal, an adverse aspect from Mercury to the cusp of the 4th house increases the forecast probability of an earthquake.
+  Logistic regression adds together the contributions of individual features \citep{hosmer2013}. Each feature contributes to the final probability forecast, and the sign and magnitude of its weight indicate the direction in which it shifts that forecast. For example, we may find that, all else being equal, an adverse aspect from Mercury to the cusp of the 4th house increases the forecast probability of an earthquake. The weights show what the forecast of this trained model is made of.
 \item
-  The nonlinear model (the neural network) takes into account interactions between the features themselves, including combinations that we may not even be able to identify explicitly. For example, it may detect a combination in which Mercury is in a debilitated condition and in the 8th house, its dispositor receives an adverse aspect from a planet in the 4th house, and that planet is itself dignified. Of course, the model does not reason in these terms. It detects general numerical patterns represented in the feature vectors.
+  Gradient boosting takes into account interactions between the features themselves, including combinations that we may not even be able to identify explicitly \citep{friedman2001,friedman2002}. For example, it may detect a combination in which Mercury is in a debilitated condition and in the 8th house, its dispositor receives an adverse aspect from a planet in the 4th house, and that planet is itself dignified. Of course, the model does not reason in these terms. It detects general numerical patterns represented in the feature vectors.
 \end{itemize}
+
+\textbf{Why gradient boosting and not a neural network.} Neural networks are especially sought in problems where the model has to extract useful features from the source data on its own: for example, from images, text, or audio signals. In our study the situation is different: the features are constructed in advance on the basis of astrological rules (Section 2.3) and already constitute a meaningful description of the configurations under study. Therefore, the ability of a neural network to form internal representations of the data on its own gives no obvious advantage here.
+
+At the same time, the high flexibility of neural networks creates an additional risk: the model may adjust itself to random peculiarities of the training set that are not reproduced on new data.
+
+Gradient boosting makes it possible to limit the flexibility of the model in advance. It assembles the forecast from small decision trees: a tree has at most 7 leaves, and at least 20 examples fall into a leaf (Section 3.3.2). The outcome of a leaf is computed from many examples at once, so a tree cannot memorize an individual example: only what is repeated across many examples is retained in the model. The number of trees, their size, and the learning rate are taken from a small set of values fixed before the experiment.
+
+Thus, gradient boosting makes it possible to take into account nonlinear relationships and interactions between features without resorting to the more complex architecture of a neural network.
 
 \subsection{3.2. General Algorithm for Training and Evaluating the Two Models}\label{general-algorithm-for-training-and-evaluating-the-two-models}
 
@@ -1652,7 +1682,7 @@ Now that the entire data-processing pipeline has been defined, we can fully form
 \item
   Next, for each combination of hyperparameter values from the predefined set (Section 3.3), we train both models on these data and evaluate the quality of their probability forecasts using AUC, as described in Section 4, on the 2007--2012 validation block.
 \item
-  We then select, separately for the linear model and the neural network, the combination of hyperparameters that yields the highest AUC on the validation block. If several combinations produce nearly identical AUC values, we select one according to the rules described below.
+  We then select, separately for logistic regression and boosting, the combination of hyperparameters that yields the highest AUC on the validation block. If several combinations produce nearly identical AUC values, we select one according to the rules described below.
 \item
   Only after this selection do we fix the chosen hyperparameter values for both models.
 \item
@@ -1664,14 +1694,16 @@ Now that the entire data-processing pipeline has been defined, we can fully form
 \begin{itemize}
 \tightlist
 \item
-  For the linear model, we select the combination with the highest regularization coefficient, \(\alpha\).
+  For logistic regression, we select the combination with the highest regularization coefficient, \(\alpha\).
 \item
-  For the neural network, we first select the combination with the fewest neurons; if there is still more than one candidate, we choose the one with the highest regularization coefficient, \(\alpha\); if a tie remains, we choose the one with the lowest learning rate.
+  For boosting, we first select the combination with the fewest trees; if there is still more than one candidate, we choose the one with the fewest leaves; if a tie remains, we choose the one with the lowest learning rate.
 \end{itemize}
 
 Both this rule and the tolerance threshold are fixed before the experiment begins. Otherwise, we could retrospectively select, from among the nearly equivalent combinations, the one that produces the best AUC in the final test. That would amount to tuning the model against the test results.
 
-\textbf{What if the validation block is empty?} It is possible that, at Step 2, no pairs can be constructed in the 2007--2012 validation block. In other words, none of the mainshocks would have a quiet year that meets the criteria specified in Section 2.2. In that case, the AUC for the validation block cannot be calculated. This scenario is extremely unlikely, but it is accounted for in advance. If it occurs, we use a fallback configuration: for the linear model, we set \(\alpha=1\); for the neural network, we select an architecture with two hidden layers containing 16 and 8 neurons, respectively, set the learning rate to 0.001, and set the regularization coefficient to \(\alpha=0.0001\). The use of this fallback configuration is also reported.
+\textbf{What if the validation block is empty?} It is possible that, at Step 2, no pairs can be constructed in the 2007--2012 validation block. In other words, none of the mainshocks would have a quiet year that meets the criteria specified in Section 2.2. In that case, the AUC for the validation block cannot be calculated. This scenario is extremely unlikely, but it is accounted for in advance. If it occurs, we use a fallback configuration: for logistic regression, we set \(\alpha=1\); for boosting, we use 200 trees, 7 leaves, and a learning rate of 0.05. The use of this fallback configuration is also reported.
+
+\textbf{What if no feature is left for logistic regression?} After the selection of features (Step 4 of Section 2.3.10) it may happen that none remains: there is no feature that would differ in all the positive and the negative examples of the training set. Then logistic regression has nothing to be trained on: its forecast is the same for all examples. For the rules of Chapter 5 such a model has an AUC of 0.5 and a confidence interval from 0.5 to 0.5, so \(H_1\) is not accepted for it. Gradient boosting is trained as usual. This outcome is not a computational error; it is reported.
 
 \subsection{3.3. Hyperparameter Combinations Used During Model Validation}\label{hyperparameter-combinations-used-during-model-validation}
 
@@ -1679,11 +1711,11 @@ As noted above, model tuning involves training the models using different combin
 
 Below, we specify the sets of hyperparameter values fixed in advance. We will search these sets for the combination that produces the most effective model training.
 
-All computations are performed in Python. Event tables and pairs of examples are processed using the pandas library; both models are trained using scikit-learn; numerical array operations are performed by numpy; and the figures included in the report are generated using matplotlib. The versions of Python and all libraries are fixed in the code repository\textquotesingle s dependency file (the repository address is provided in Section 6.2) and reported in the study.
+All computations are performed in Python. Event tables and pairs of examples are processed using the pandas library; both models are trained using scikit-learn \citep{pedregosa2011}; numerical array operations are performed by numpy; and the figures included in the report are generated using matplotlib. The versions of Python and all libraries are fixed in the code repository\textquotesingle s dependency file (the repository address is provided in Section 6.2) and reported in the study.
 
-\subsubsection{3.3.1. Linear Model}\label{linear-model}
+\subsubsection{3.3.1. Logistic Regression}\label{logistic-regression}
 
-For the linear model, we use a single hyperparameter to be tuned: the regularization coefficient, \(\alpha\). It determines how closely the model is allowed to fit the training data.
+For logistic regression, we use a single hyperparameter to be tuned: the regularization coefficient, \(\alpha\). It determines how closely the model is allowed to fit the training data.
 
 The training data may, purely by chance, contain a statistical outlier among the features---one that is not characteristic of ingress charts in other years. If the model fits such outliers too closely, it may begin to perform poorly when predicting earthquakes in the validation data while performing very well on the training data. This situation is known as \emph{overfitting}.
 
@@ -1713,57 +1745,41 @@ All other hyperparameters are fixed:
 
 The rule for this situation is fixed in advance: a configuration that stops upon reaching the iteration limit is not replaced with another one, and the iteration limit is not increased after the model\textquotesingle s predictive performance, measured by AUC, has been evaluated on the validation block. Otherwise, hyperparameter tuning would be based on a result that is already known. The value of \texttt{n\_iter\_}, whether convergence was achieved, and any warnings are simply recorded in the report. The same rule applies during final retraining: a warning is reported but does not trigger a new round of hyperparameter tuning.
 
-\subsubsection{3.3.2. Neural Network}\label{neural-network}
+\subsubsection{3.3.2. Gradient Boosting}\label{gradient-boosting}
 
-For the neural network, we also use a regularization parameter, \(\alpha\). Its purpose is the same: to penalize excessively sharp model responses to individual features that stand out from the general pattern, thereby reducing overfitting. As with the linear model, the larger \(\alpha\) is, the stronger the penalty and the more restrained the model becomes. We specify the following possible values for this hyperparameter:
+Gradient boosting is a model made of many simple decision rules. Each rule can be imagined as a small tree of questions about the numbers in the feature columns. For example: "Is the link from the 4th house to the 1st below −0.2? If yes, add 0.03 to the forecast; if no, subtract 0.01." A tree ends in several outcomes, called leaves. Each next tree corrects the error left by the previous ones. Therefore the model learns gradually, like a student who corrects their mistake after each task.
 
-\[
-\alpha \in \{0.0001, 0.001, 0.01\}
-\]
+Boosting has three hyperparameters to be tuned.
 
-Another important architectural parameter of the neural network is the number of hidden layers and the number of neurons in each layer. The architecture is represented as a tuple: its length equals the number of hidden layers, and each element specifies the number of neurons in the corresponding layer. For example, \texttt{(16,\ 8)} denotes two hidden layers, with 16 neurons in the first layer and 8 in the second; \texttt{(8,)} denotes a single hidden layer containing 8 neurons. The greater the number of layers and neurons, the more complex the patterns in the features the neural network is capable of detecting. In this protocol, we specify the following possible architectures in advance:
-
-\[
-\text{hidden\_layer\_sizes}\in\{(8,),\ (16, 8),\ (32, 16)\}
-\]
-
-Another important model hyperparameter is the learning rate, which determines the step size in the iterative process of updating the model using the input data. If the learning rate is too high, the model may be unable to fit the training data: with excessively large steps, it may simply overshoot the changes in the underlying feature relationships. If the learning rate is too low, the model may not have enough iterations to learn the underlying patterns. The protocol specifies the following learning-rate values:
-
-\[
-\text{learning\_rate\_init}\in\{0.0001, 0.001, 0.01\}
-\]
-
-In total, we test \(3\times3\times3=27\) combinations of hyperparameters in search of the optimal configuration for the most effective training.
+\emph{The number of trees} is how many simple rules are built one after another. The more trees, the more complex the dependencies the model can capture, but also the more easily it adapts to the random peculiarities of the training data. We fix the following possible values: \[
+\text{max\_iter}\in\{100,\ 200,\ 400\}.
+\] \emph{The learning rate} is the share of the correction that each next tree adds. At a high learning rate the model changes quickly but may "jump over" a pattern; at a low one it changes slowly, and the trees may not be enough. We fix the following values of the learning rate: \[
+\text{learning\_rate}\in\{0.01,\ 0.02,\ 0.05\}.
+\] \emph{The number of leaves} is the largest number of outcomes of one tree. The more of them, the more complex each single rule is. We fix the following values: \[
+\text{max\_leaf\_nodes}\in\{3,\ 7\}.
+\] In total, we test \(3\times3\times2=18\) hyperparameter combinations in search of the optimal combination that makes training the most effective.
 
 All other settings are fixed:
 
 \begin{itemize}
 \tightlist
 \item
-  Activation function---the mathematical transformation of input values into output values at each computational unit (neuron): ReLU, \(\operatorname{ReLU}(x)=\max(0,x)\)
+  a leaf of a tree cannot contain fewer than 20 examples (\texttt{min\_samples\_leaf});
 \item
-  Optimization algorithm (solver): Adam. It adjusts the model\textquotesingle s numerical coefficients in small steps using individual subsets of the training data (mini-batches) and adapts the step size for different coefficients.
+  every tree is built on all the features, without a random selection of them (\texttt{max\_features=1.0});
 \item
-  Maximum number of training iterations (epochs), \texttt{max\_iter}: 2000. For the Adam algorithm, this is specifically the number of epochs, meaning complete passes through the training data, rather than the number of mini-batches.
+  the depth of a tree is not limited separately: the number of leaves limits it;
 \item
-  Mini-batch size (batch size): the number of examples in each subset into which the training data are divided during training: 64.
+  no penalty is applied to large outcome values in the leaves (\texttt{l2\_regularization=0});
 \item
-  Early stopping is disabled. No internal random validation subset is used; all tuning is performed against the predefined temporal validation block.
+  before training, the feature values are divided into 255 intervals (\texttt{max\_bins=255});
 \item
-  Random number generator seed, to ensure reproducibility of the experiment: 42.
+  early stopping is disabled: the internal random validation subsample is not used, and all tuning is performed on the predefined temporal validation block;
+\item
+  the random number generator seed is 42 (\texttt{random\_state}); with these settings there are no random steps in training, and repeated training gives the same model.
 \end{itemize}
 
-\textbf{Training convergence.} The same rule applies here as for the linear model (Section 3.3.1). For each configuration, the report records:
-
-\begin{itemize}
-\tightlist
-\item
-  \texttt{n\_iter\_};
-\item
-  whether training stopped because the convergence criterion was met or because \texttt{max\_iter} was reached; and
-\item
-  all warnings issued by the optimizer.
-\end{itemize}
+The report records the number of trees of the selected configuration and any warnings of the library, should they appear.
 
 \subsubsection{3.3.3. What Is AUC---the Measure of the Model\textquotesingle s Predictive Performance?}\label{what-is-aucthe-measure-of-the-models-predictive-performance}
 
@@ -1771,21 +1787,21 @@ We have repeatedly stated that model performance---that is, its ability to predi
 
 If we provide a trained model with an individual example from the test data---that is, a single row containing the feature values \(x_1(t), x_2(t), \ldots, x_{144}(t)\) for a given year \(t\)---the model returns a number between 0 and 1: its forecast probability of a mainshock occurring in that year.
 
-Let us look at how the linear model obtains this number. If we supply it with all the examples from the test data, it calculates two values for each example: \(z\) and the forecast probability. All these pairs lie on a single curve, the sigmoid function.
+Let us look at how logistic regression obtains this number. If we supply it with all the examples from the test data, it calculates two values for each example: \(z\) and the forecast probability. All these pairs lie on a single curve, the sigmoid function.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-03.pdf}
-\caption{\emph{Figure: The sigmoid function---the forecast probability σ(z) as a function of z. The curve has the same shape for both models: the linear model and the neural network differ only in how they calculate z from the features.}}
+\caption{\emph{Figure: The sigmoid function---the forecast probability σ(z) as a function of z. The curve has the same shape for both models: logistic regression and boosting differ only in how they calculate z from the features.}}
 \end{figure}
 
-The horizontal axis represents the scalar parameter \(z\): this is (1) the weighted sum of all 144 features for the linear model; the weights in it are the model\textquotesingle s coefficients found during training; (2) a complex nonlinear function of the 144 features for the neural network. The vertical axis represents the forecast probability itself. The model calculates it from \(z\) using the sigmoid curve. Thus, when \(z = 0\), the forecast probability is 0.5; as \(z\) increases, it approaches 1, and as it decreases, 0.
+The horizontal axis represents the scalar parameter \(z\): this is (1) the weighted sum of all 144 features for logistic regression; the weights in it are the model\textquotesingle s coefficients found during training; (2) a complex nonlinear function of the 144 features for boosting. The vertical axis represents the forecast probability itself. The model calculates it from \(z\) using the sigmoid curve. Thus, when \(z = 0\), the forecast probability is 0.5; as \(z\) increases, it approaches 1, and as it decreases, 0.
 
 We cannot assess a forecast probability from a single example: a given year at a given location either contains a mainshock or it does not. Viewed alongside this binary outcome, the numbers 0.7 and 0.4 may appear equally uninformative. The meaning of the probability becomes apparent when we consider a group of examples. Suppose we select examples with similar values of \(z\) and calculate the proportion of years in that group that actually contain a mainshock. If the model assigns this group a probability of 0.7 and its forecasts are well calibrated, approximately 70\% of the years in the group are, in reality, years with a mainshock.
 
 Calibration is a property that a model may possess to a greater or lesser degree; it does not follow from the way the model is built. This experiment measures only how well the forecasts of the model rank mainshock years above quiet years, that is, its AUC. Calibration is not checked in it, so a forecast of 0.7 must not be read as a measured frequency of mainshock years.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-04.pdf}
 \caption{\emph{Figure: A schematic illustration using simulated data. The curve represents the model\textquotesingle s forecast; the bars show the observed proportion of mainshock years among examples falling within each range of z.}}
@@ -1799,7 +1815,7 @@ A probability forecast, by itself, is not yet a final verdict of "earthquake yea
 
 The effect of a particular threshold is illustrated in the figure. The horizontal axis represents the forecast probability, while the two distributions show how many quiet years and earthquake years receive each forecast probability. In a good model, quiet years cluster on the left, where forecast probabilities are low, while earthquake years cluster on the right.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-05.pdf}
 \caption{\emph{Figure: A schematic illustration using simulated data. The threshold c = 0.5 divides both distributions. The shaded areas represent the TPR and FPR.}}
@@ -1817,7 +1833,7 @@ The threshold divides each distribution into two parts. We are interested in two
 
 The better the model, the lower its FPR at the same TPR.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-06.pdf}
 \caption{\emph{Figure: A schematic illustration using simulated data, showing the same situation for a nearly ideal model. The threshold remains c = 0.5: TPR is 0.95 and FPR is 0.05.}}
@@ -1825,13 +1841,13 @@ The better the model, the lower its FPR at the same TPR.
 
 Both proportions depend on the classification threshold. If we raise the threshold \(c\), the number of false alarms decreases, but we also lose some correctly identified earthquake years. If we lower \(c\), we capture almost all earthquake years, but the number of false alarms increases as well. Thus, every threshold corresponds to a pair of values: FPR(\(c\)) and TPR(\(c\)).
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-07.pdf}
 \caption{\emph{Figure: A schematic illustration using simulated data. On the left, TPR and FPR are shown as functions of the threshold c. On the right, the same pairs of values, (FPR, TPR), are plotted as points in a two-dimensional coordinate system. The labels next to the points indicate the corresponding threshold values.}}
 \end{figure}
 
-Let us plot FPR on the horizontal axis and TPR on the vertical axis, and move through all possible thresholds from 1 down to 0. The resulting points form a curve known as the ROC curve (Receiver Operating Characteristic curve). Each threshold corresponds to a point on this curve. Moving along the curve means choosing the trade-off we are willing to accept: sacrificing some correctly identified earthquake years or allowing more false alarms.
+Let us plot FPR on the horizontal axis and TPR on the vertical axis, and move through all possible thresholds from 1 down to 0. The resulting points form a curve known as the ROC curve (Receiver Operating Characteristic curve). Each threshold corresponds to a point on this curve \citep{egan1975,fawcett2006}. Moving along the curve means choosing the trade-off we are willing to accept: sacrificing some correctly identified earthquake years or allowing more false alarms.
 
 The shape of the ROC curve indicates how good the model is, without requiring us to select any particular classification threshold.
 
@@ -1845,7 +1861,7 @@ The shape of the ROC curve indicates how good the model is, without requiring us
   A \emph{real model} lies somewhere between these two extremes. The higher the curve lies above the diagonal, the better the model.
 \end{itemize}
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-08.pdf}
 \caption{\emph{Figure: A schematic illustration. The left panel shows the forecast distributions for three models; the right panel shows their ROC curves. The shaded regions represent the areas under the curves: for random guessing, the area is the triangle beneath the diagonal; for a real model, it is the area beneath its ROC curve; and for an ideal model, it is the entire square.}}
@@ -1855,9 +1871,9 @@ To reduce the shape of the curve to a single number, we calculate the area benea
 
 The area under the curve equals the proportion of pairs of examples, one positive and one negative, in which the positive example has the higher forecast. It is this value that is used in the protocol, and all pairs are counted alike. This area is called AUC (Area Under the ROC Curve). It reflects the model\textquotesingle s overall predictive ability across all classification thresholds simultaneously.
 
-AUC can also be understood without reference to classification thresholds. It is the probability that a randomly selected earthquake year will receive a higher forecast probability from the model than a randomly selected quiet year. This is precisely how AUC is calculated in our experiment: every earthquake year is compared with every quiet year in the test set, not merely with the quiet year paired with it. Tied forecast probabilities count as half a correct comparison.
+AUC can also be understood without reference to classification thresholds. It is the probability that a randomly selected earthquake year will receive a higher forecast probability from the model than a randomly selected quiet year \citep{bamber1975,hanley1982}. This is precisely how AUC is calculated in our experiment: every earthquake year is compared with every quiet year in the test set, not merely with the quiet year paired with it. Tied forecast probabilities count as half a correct comparison.
 
-On the other hand, high model performance---provided that it is not due to chance and that the AUC value obtained in the experiment is close to its true value---may result from the model having detected an astrological signal in the training data. The higher the AUC, the more pronounced the astrological relationship detected by the model in the pairs of active and quiet years. In other words, in our experiment, AUC serves as a measure of the strength of the detected astrological relationship: AUC = 0.5 means that no relationship has been detected, whereas AUC = 0.8 means that the model has identified a strong astrological signal in the training data.
+On the other hand, high model performance---provided that it is not due to chance and that the AUC value obtained in the experiment is close to its true value---may result from the model having detected a signal in the training data. The higher the AUC, the more pronounced the relationship detected by the model in the pairs of active and quiet years. In other words, in our experiment, AUC serves as a measure of the strength of the detected relationship (presumably astrological in nature): AUC = 0.5 means that no relationship has been detected, whereas AUC = 0.8 means that the model has identified a strong relationship in the training data.
 
 \section{4. Statistical Processing of the Predictions from the Two Models}\label{statistical-processing-of-the-predictions-from-the-two-models}
 
@@ -1873,9 +1889,9 @@ To answer these questions, we construct two distributions of AUC estimates artif
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  We use permutations to reconstruct the random distribution of AUC under the null hypothesis.
+  We use permutations to reconstruct the random distribution of AUC under the null hypothesis \citep{ernst2004,fisher1935,pitman1937}.
 \item
-  We use bootstrap resampling to simulate repeated experiments and assess how accurately AUC has been estimated.
+  We use bootstrap resampling to simulate repeated experiments and assess how accurately AUC has been estimated \citep{efron1979,efron1993}.
 \end{enumerate}
 
 It is important to remember that, when constructing these distributions, we use the models that have already been trained and whose configurations have been fixed.
@@ -1892,13 +1908,13 @@ If we mix all the pairs without distinguishing between locations, the resulting 
 
 In the figure below, each bar represents a range of AUC values, and its height indicates the proportion of permutations falling within that range. The blue bars form the null distribution; the red bars represent permutations for which AUC is at least as high as the observed value, \(\mathrm{AUC}_{\mathrm{obs}}\). The example illustrates a clear signal: the observed value, \(\mathrm{AUC}_{\mathrm{obs}} = 0.58\), is noticeably higher than the null value of 0.5, and only a small number of permutations reach it (the red bars). Thus, 0.58 is a statistically significant result.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-09.pdf}
 \caption{\emph{Figure: A schematic illustration using simulated data. The null distribution of AUC is obtained through permutations. The red bars indicate permutations with AUC values equal to or greater than the observed value.}}
 \end{figure}
 
-The \(p\)-value is therefore simply the proportion of permutations falling within the red region, with a "plus one" correction applied to both the numerator and the denominator. If only a few permutations reach the observed value, this means that, in the absence of predictive power, obtaining an AUC at least this high by chance would be very unlikely. We therefore conclude that the model has detected an astrological signal in the test data. The same idea can be expressed mathematically:
+The \(p\)-value is therefore simply the proportion of permutations falling within the red region, with a "plus one" correction applied to both the numerator and the denominator. If only a few permutations reach the observed value, this means that, in the absence of predictive power, obtaining an AUC at least this high by chance would be very unlikely. We therefore conclude that the model has detected a signal in the test data. The same idea can be expressed mathematically:
 
 \[
 \left\{
@@ -1922,7 +1938,7 @@ where:
   the sum \(\sum_{i=1}^{B}k_i\) is exactly the total represented by the red bars: for each permutation, the indicator contributes 1 if its AUC reaches or exceeds the observed value, and 0 otherwise.
 \end{itemize}
 
-Why do we add \(+1\) to the numerator and \(+1\) to the denominator? Without this correction, in the case of a very strong signal (when none of the permutations reaches \(\mathrm{AUC}_{\mathrm{obs}}\)), the sum would be zero and the formula would give \(p = 0\). This would amount to the impossible assertion that an event can never occur, regardless of how many trials are performed. Adding one to the numerator accounts for the observed result itself as one of the possible outcomes. Adding one to the denominator increases the total number of trials by the same amount. Consequently, the smallest possible \(p\)-value is \(1/(B+1)\), rather than \(0\). This is consistent with common sense: after \(B\) permutations, we cannot guarantee that an event is absolutely impossible; we can only say that it was not observed even once.
+Why do we add \(+1\) to the numerator and \(+1\) to the denominator? Without this correction, in the case of a very strong signal (when none of the permutations reaches \(\mathrm{AUC}_{\mathrm{obs}}\)), the sum would be zero and the formula would give \(p = 0\). This would amount to the impossible assertion that an event can never occur, regardless of how many trials are performed. Adding one to the numerator accounts for the observed result itself as one of the possible outcomes. Adding one to the denominator increases the total number of trials by the same amount. Consequently, the smallest possible \(p\)-value is \(1/(B+1)\), rather than \(0\). This is consistent with common sense: after \(B\) permutations, we cannot guarantee that an event is absolutely impossible; we can only say that it was not observed even once \citep{phipson2010}.
 
 The following parameters of the permutation test are fixed in this protocol:
 
@@ -1940,7 +1956,7 @@ The following parameters of the permutation test are fixed in this protocol:
   The random number generator seed is fixed in advance: \texttt{SEED\_PERM=20250603}. Both models use the same permutation sequences.
 \end{itemize}
 
-\textbf{Exchangeability assumption.} Under \(H_0\), we assume that, for each pair of examples, both possible label assignments are equally likely: observing the pair as \((1,0)\) is just as likely as observing it as \((0,1)\). Put simply, if there is no astrological signal, the data in a pair should not allow us to determine which of the two years was the earthquake year. Both possibilities should be equally plausible. This property is known as \emph{exchangeability}.
+\textbf{Exchangeability assumption.} Under \(H_0\), we assume that, for each pair of examples, both possible label assignments are equally likely: observing the pair as \((1,0)\) is just as likely as observing it as \((0,1)\). Put simply, if there is no astrological signal, the data in a pair should not allow us to determine which of the two years was the earthquake year. Both possibilities should be equally plausible. This property is known as \emph{exchangeability} \citep{hemerik2018,winkler2014}.
 
 The permutation test is based on this assumption. Since both label assignments are equally likely, the labels within each pair are effectively distributed as if a coin had been tossed. The observed assignment is simply one of two equally probable outcomes.
 
@@ -1956,17 +1972,61 @@ However, this equal-probability assumption may be violated for reasons unrelated
 
 In such cases, the null distribution becomes biased or too narrow, and the \(p\)-value is invalid, regardless of how many permutations are performed.
 
-Permuting labels in entire L-groups does not, by itself, guarantee equal probabilities. The test simply assumes exchangeability. This assumption cannot be verified from the data alone. Therefore, the only basis we have for relying on it is the way the experiment is designed: at a minimum, matching examples within the same location, the balance by years in the composition of the pairs, and calendar correction remove three known sources of unequal label probabilities. Other possible causes of violations of exchangeability are listed in Section 7.3. How robust the procedure is to such a violation is checked directly: before the final evaluation, on data where there is certainly no relationship, we count how often the experiment accepts the hypothesis \(H_1\) (Section 4.2).
+Permuting labels in entire L-groups does not, by itself, guarantee equal probabilities. The test simply assumes exchangeability. This assumption cannot be verified from the data alone. Therefore, the only basis we have for relying on it is the way the experiment is designed: at a minimum, matching examples within the same location, the balance by years in the composition of the pairs, and calendar correction remove three known sources of unequal label probabilities. Other possible causes of violations of exchangeability are listed in Section 7.3. How robust the experiment is to such a violation is checked directly: before the final evaluation, on data where there is certainly no relationship, we count how often it accepts the hypothesis \(H_1\) (Section 4.2).
+
+\textbf{How the permutation affects the balance of positive and negative examples in each year.} In our experiment, the pairs are composed so that every year serves as a quiet year as many times as it was a mainshock year (Section 2.2.6). However, the permutation of labels by locations breaks this balance. Indeed, let event A in location \(L_A\) have occurred in 2015 and taken 2016 as its quiet year, and let event B in location \(L_B\) have occurred in 2016 and taken 2015 as its quiet year. Suppose the permutation has swapped the labels of all the pairs of location \(L_A\) and left the labels of location \(L_B\) as they were. Now both events have 2016 as their positive example and 2015 as their negative example. The year 2016 has twice become a positive example and not once a negative one. Such an imbalance in the number of examples by year arises in every second permutation: the balance of a chain of two events is preserved only if both of its locations get the same outcome.
+
+\textbf{How the lost balance affects the reconstructed random distribution of AUC.} Permutations imitate random data devoid of any link between the features and the labels, and therefore must resemble real data in which there is no astrological signal at all. The lost balance of positive and negative examples by year violates this imitation: if, by some chance, the model considers year \(A\) more likely for earthquakes in all locations, then
+
+\begin{itemize}
+\tightlist
+\item
+  on real data without an astrological signal the result will be as expected: the data are balanced, AUC = 0.5, and the experiment does not detect an astrological signal;
+\item
+  however, on the artificially reconstructed data the balance of positive and negative examples is violated again, and, as explained in Section 2.2.5, on such data the model may give an AUC that is sometimes above and sometimes below 0.5.
+\end{itemize}
+
+The norm for the permutation test is to err in no more than 2.5\% of cases: this is the level of statistical significance with the Bonferroni correction (Section 5.1). If, because of the lost balance, the reconstructed random distribution of AUC under \(H_0\) turns out narrower than the spread of the AUC on real data without a signal, the permutation test will err more often than the norm, and it cannot be trusted. If the reconstructed random distribution of AUC under \(H_0\) turns out wider than the real one, the permutation test errs less often than the norm: it is even stricter than necessary, and it can be trusted.
+
+Let us check numerically what happens to the artificially reconstructed distribution of AUC under \(H_0\). We imitate a situation in which the model cannot forecast but, for some reason, singles out year \(A\) as more likely for earthquakes---and distinguishes it without error: every example of this year receives a higher forecast than any example of the other years. We count how often the permutation test errs in such a situation. In each simulation, the pairs of examples are composed in chains by the rule of Section 2.2.7, and the permutation test is carried out by locations, as described above.
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part of the forecast common to all examples of one year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+False alarms of the permutation test
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1\% & 2.1\% \\
+3\% & 2.4\% \\
+5\% & 2.1\% \\
+10\% & 2.3\% \\
+20\% & 1.1\% \\
+35\% & 1.0\% \\
+50\% & 0.4\% \\
+100\% & 0.0\% \\
+\end{longtable}
+
+With a small common part of the forecast, the permutation test errs within the norm. With a large one, less often than the norm. And at 100\%, when the model distinguishes year \(A\) without error, the permutation test did not err in a single simulation. This means that the reconstructed random distribution of AUC under \(H_0\) is even wider than the spread of the AUC on real data without a signal, and the permutation test errs no more often than the norm. The excessive strictness of the permutation test does not change the conclusions of the experiment.
+
+The table above was obtained by a calculation on the structure of the test block before declustering, with 4000 simulations per row; it is an estimate of the order of magnitude, not exact values. The code of this calculation is in the repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} (the calculation is made by the script \texttt{false\_alarms.py}).
 
 \subsubsection{4.1.2. Assessing the Accuracy of AUC}\label{assessing-the-accuracy-of-auc}
 
 An AUC estimate calculated from a finite sample fluctuates randomly around its true value. One split of the test data produces one estimate, while another split produces a slightly different one. For example, if the true AUC is 0.58, an individual estimate will still deviate randomly from that exact value. It might turn out to be 0.6 or 0.54. The smaller the variation between successive AUC estimates calculated from new test data, the greater our confidence that the particular AUC obtained in the experiment is close to the true value.
 
-To estimate the extent of this variation, we repeatedly resample the test data with replacement. However, we resample entire L-groups rather than individual pairs (see the note on geographic confounding in Section 4.1.1). Suppose the test set contains \(G\) L-groups. Each bootstrap resample again contains \(G\) groups, but some groups may be selected more than once, while others may not be selected at all (the group indices are drawn randomly with replacement, for example \(k = 2, 15, 15, 84, 2, 15, 207, \ldots\)). All pairs belonging to a selected group are included together with that group. For each such resample, we recalculate AUC. This produces a distribution of AUC estimates. Although this distribution is centered around the observed AUC, its width indicates how much the estimate could vary if we repeated the experiment many times, each time using new test data. A narrow distribution means that the observed AUC is likely to be close to the unknown true value. A wide distribution indicates lower confidence in the measured value: it may be considerably different from the true value. Resampling entire L-groups ensures that the resulting confidence interval has an appropriate width.
+To estimate the extent of this variation, we repeatedly resample the test data with replacement. However, we resample entire L-groups rather than individual pairs (see the note on geographic confounding in Section 4.1.1). Suppose the test set contains \(G\) L-groups. Each bootstrap resample again contains \(G\) groups, but some groups may be selected more than once, while others may not be selected at all (the group indices are drawn randomly with replacement, for example \(k = 2, 15, 15, 84, 2, 15, 207, \ldots\)). All pairs belonging to a selected group are included together with that group. For each such resample, we recalculate AUC. This produces a distribution of AUC estimates. Although this distribution is centered around the observed AUC, its width indicates how much the estimate could vary if we repeated the experiment many times, each time using new test data. A narrow distribution means that the observed AUC is likely to be close to the unknown true value. A wide distribution indicates lower confidence in the measured value: it may be considerably different from the true value. Resampling entire L-groups ensures that the resulting confidence interval has an appropriate width \citep{field2007,kunsch1989}.
 
 The 95\% confidence interval is constructed from the 2.5th and 97.5th percentiles of this distribution.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-10.pdf}
 \caption{\emph{Figure: A schematic illustration using simulated data. The bootstrap distribution of AUC is shown. The red bars represent the lowest 2.5\% and highest 2.5\% of the resamples; the 95\% confidence interval lies between these two boundaries.}}
@@ -2022,7 +2082,7 @@ Next, in each block thus obtained we shuffle the years at random. For example, l
 
 All the charts are real, and each chart of the block is used exactly once. But now the mainshock year is certainly unrelated to the ingress chart: which chart fell to the year of the earthquake is determined by a random permutation. There is no longer any connection between the features and the labels. What remains is the very thing that can make the test err: the pairs are composed on the real events by the rule of Section 2.2.7, with the real dependence between neighbouring locations.
 
-\textbf{Why the labels cannot simply be shuffled.} If, instead, we flipped the labels at random within the pairs, we would simply reproduce the distribution of the AUC under \(H_0\) (Section 4.1.1). A test on such a distribution would fire in 2.5\% of the simulations by construction alone. A possible imbalance in the use of a year as an active or a quiet example in pairs would not even arise: each year would become a positive example in about half of its pairs.
+\textbf{Why the labels cannot simply be shuffled.} If, instead, we flipped the labels at random within the pairs, we would simply reproduce the distribution of the AUC under \(H_0\) (Section 4.1.1). A test on such a distribution would fire in 2.5\% of the simulations by construction alone.
 
 \textbf{1000 simulations of the experiment.} In each simulation, the entire sequence of steps of Section 1.5 is carried out: the preparation of the features, including the selection of columns, the calendar correction, and the normalization (Section 2.3.10); the tuning of the hyperparameters on the validation block (Section 3.3); the final training on the full training block; the evaluation on the evaluation block; the permutation test and the bootstrap (Section 4.1); and the decision rule (Section 5). A total of \(R=1000\) simulations are carried out, each with its own permutation of the years in each block.
 
@@ -2044,13 +2104,73 @@ The first two quantities show how often the permutation test itself errs because
 
 \textbf{Pass rule.} The condition \(p<0.025\) means that, on random data without any astrological relationship, the permutation test fires on average in 25 simulations out of 1000 for each model. This corresponds to pure chance. With the Bonferroni correction, we consider that the structure of the data does not affect the result of the experiment if the number of false alarms for each model is at most 37 out of 1000, both in the upper tail (\(p<0.025\)) and in the lower tail (\(p_{low}<0.025\)). The boundary is calculated in advance: with a true proportion of 2.5\%, the probability of obtaining 38 or more alarms does not exceed 1\%.
 
-If this check is not passed, then even on random data, and even with the pairs balanced by year (Section 2.2.7), the experiment detects an astrological relationship more often than stated. This points to an error, either in the code or in the design of the experiment.
+If this check is not passed, then even on random data, and even with the pairs balanced by year (Section 2.2.5), the experiment detects an astrological relationship more often than stated. This points to an error, either in the code or in the design of the experiment.
 
 In this case the cause of the error is sought before the final evaluation. The correction is made to the protocol, and the new version of the protocol is registered: it is published as a separate release of the git repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} and archived on Zenodo, where it receives its own DOI and date; the record of the protocol on Zenodo, which unites all versions, is at \url{https://doi.org/10.5281/zenodo.25586077}. The previous version is kept. The archive copy on Zenodo serves as a protection against rewriting the git repository and as a log of the protocol\textquotesingle s history, which is kept by an archive independent of the author (Zenodo is maintained by CERN and OpenAIRE). The releases of the repository can be changed or deleted, whereas the author cannot on their own change or delete the files of a published record. The record on Zenodo therefore shows which versions of the protocol existed and when. The check is then repeated. Repeating the check without changing the design of the experiment is not allowed: in that way, even a faulty design can pass the check by chance upon repeated repetition.
 
 \textbf{Why this does not violate preregistration.} The simulation check uses only the years 1960--2012, which belong to the training period. The test block takes no part in it. Whatever corrections the check may lead to are made before the final evaluation and are fixed together with its results.
 
-\textbf{Reproducibility.} The permutations of the years and the initial values of the neural network\textquotesingle s parameters in the check are generated by a random number generator with an initial value fixed in advance, \texttt{SEED\_NULL=20250604}; the simulations are numbered from 1 to \(R\).
+\textbf{Reproducibility.} The permutations of the years in the check are generated by a random number generator with an initial value fixed in advance, \texttt{SEED\_NULL=20250604}; the simulations are numbered from 1 to \(R\).
+
+\subsection{4.3. Planted-Signal Check}\label{planted-signal-check}
+
+The no-signal check (Section 4.2) shows that the experiment does not declare a relationship found where there is certainly none. It does not show whether it finds a relationship where there is one. This is shown by the second check. Into its data we plant an astrological signal of known strength and count how often the experiment finds it.
+
+\textbf{Why it is needed.} This check shows what a negative result is worth. If the experiment finds the planted signal in almost every simulation, a negative result of the main experiment means that there is no relationship of the strength we have set or stronger in the data. If the planted signal is found in only half of the simulations, a negative result says almost nothing about the absence of an astrological relationship.
+
+Besides, this check also tests the code: a signal that we planted ourselves can be lost only because of an error in the code or in the design of the experiment itself.
+
+\textbf{What data we use.} We take the same as in the no-signal check: the years 1960--2012, divided into the same blocks (the table in Section 4.2), with the charts permuted between the years of the block. In these data there is no real relationship between the charts and the mainshock years.
+
+\textbf{What signal we plant.} We plant a test astrological configuration: a destructive Mercury stands in the 1st house and throws an aspect on the cusp of the 4th house; a destructive Mars stands in the 4th house and throws an aspect on the cusp of the 1st house; Mercury and Mars are connected with each other by an aspect. A planet is destructive in its detriment or in its fall (Section 2.3.4).
+
+In a chart of the spring equinox such a configuration is possible only in this order of the houses. At the equinox, Mercury stands no farther than 28° from the Sun and can be destructive only in Pisces. If such a Mercury stands in the 4th house, then Mars in the 1st house turns out to be in Scorpio, Sagittarius, or Capricorn, where it is not destructive.
+
+\textbf{How the configuration is planted into a chart.} In each simulation, 20\% of the charts of the mainshock years are chosen at random. In these charts the position of Mercury, the position of Mars, and the ascendant are replaced by the following:
+
+\begin{itemize}
+\tightlist
+\item
+  the ascendant: from 324.6° to 325.8° of the ecliptic, the last degrees of Aquarius;
+\item
+  Mercury: 7.0°--7.9° behind the ascendant, in the first degrees of Pisces;
+\item
+  Mars: 2°--4° behind the cusp of the 4th house, at the end of Taurus, the place of its detriment.
+\end{itemize}
+
+In this way Mercury stands in the 1st house, and its square reaches the cusp of the 4th house; Mars stands in the 4th house, and its square reaches the ascendant; Mercury and Mars stand in square to each other. We do not change the positions of the other five planets. They carry no signal of their own: the years of the charts have been permuted within the block, so which chart fell to an example no longer depends on whether it is a mainshock year. Hence the only link between the features and the labels in this check is the planted configuration. All the features of the changed chart are computed anew by the rules of Section 2.3. This artificial configuration is not planted into the charts of the quiet years.
+
+\textbf{The strength of the signal.} Imagine a model that knows into which charts we have planted the configuration: to these it gives a confident forecast, a probability of an earthquake equal to 1; to all the other charts it gives 0.5 (for the other charts the model simply guesses the outcome at random). Its AUC is the probability that a chart of a mainshock year taken at random receives a higher forecast than a chart of a quiet year taken at random (Section 3.3.3). Let us count: in 20 cases out of 100 the signal is planted in the positive example; in the other 80 cases out of 100 there is no signal either in the positive or in the negative example, and the forecasts of the model are a matter of equal chances. The result is that the overall AUC of such a model is 0.20 + 0.80 × 0.5 = 0.60.
+
+\textbf{100 simulations of the experiment.} In each simulation the configuration is planted into a new random set of mainshock-year charts, and the entire sequence of steps of Section 1.5 is carried out, exactly as in the no-signal check:
+
+\begin{itemize}
+\tightlist
+\item
+  the preparation of the features, including the selection of features for logistic regression (Section 2.3.10);
+\item
+  the tuning of the hyperparameters on the validation block (Section 3.3);
+\item
+  the final training on the full training block;
+\item
+  the evaluation on the evaluation block;
+\item
+  the permutation test and the bootstrap (Section 4.1);
+\item
+  the decision rule (Section 5).
+\end{itemize}
+
+\textbf{What we count in the end.} For each model we compute the proportion of simulations in which \(H_1\) is accepted by the rule of Section 5.2 (AUC \textgreater{} 0.55 and \(p<0.025\)).
+
+The check is considered passed if each model finds the planted signal in at least 90 simulations out of 100. In other words, the experiment must find a relationship of this strength in at least 9 simulations out of 10.
+
+If the check is not passed, the experiment loses a signal that is certainly planted in the data. This points to an error either in the code or in the design of the experiment itself. In this case the cause is sought before the final evaluation in the same way as in the no-signal check: the correction is made to the protocol, the new version of the protocol is registered, and the check is repeated. Repeating the check without changing the design of the experiment is not allowed.
+
+\textbf{Why this does not violate preregistration.} The check uses only the years 1960--2012, which belong to the training period. The test block takes no part in it.
+
+\textbf{Reproducibility.} The choice of the charts with the planted configuration is generated by a random number generator with an initial value fixed in advance, \texttt{SEED\_POS=20250605}; the simulations are numbered from 1 to 100.
+
+\textbf{How to read the outcome.} The proportion of simulations with \(H_1\) accepted is reported for each model (Section 6.5). A negative result of the main experiment means that the experiment did not find a relationship. If both models passed the planted-signal check, this means that a relationship of the strength we have set or stronger has not been found in the data in at least 9 cases out of 10. A relationship weaker than the planted one may remain undetected.
 
 \section{\texorpdfstring{5. Criteria for Accepting \texorpdfstring{\(\text{H}_1\)}{H1}}{5. Criteria for Accepting \textbackslash text\{H\}\_1}}\label{criteria-for-accepting-texth_1}
 
@@ -2060,9 +2180,9 @@ First, we determine what constitutes a sufficiently small \(p\)-value, given tha
 
 \subsection{5.1. Two Models and the Bonferroni Correction}\label{two-models-and-the-bonferroni-correction}
 
-As you may recall from the previous section, the \(p\)-value is the proportion of permutations for which AUC is at least as high as the observed value. The smaller the \(p\)-value, the less likely it is that a model with no predictive power would have achieved such a level of predictive accuracy (that is, the measured AUC) purely by chance. The threshold below which a result is considered statistically significant is called the significance level and is denoted by \(\alpha\). We use the standard significance threshold of 5\% as our starting point: \(\alpha=0.05\). This is the acceptable probability of a false positive: the model may detect an apparent astrological relationship between ingress charts and earthquakes when no such relationship exists. On average, this would happen in 5 out of 100 experiments.
+As you may recall from the previous section, the \(p\)-value is the proportion of permutations for which AUC is at least as high as the observed value. The smaller the \(p\)-value, the less likely it is that a model with no predictive power would have achieved such a level of predictive accuracy (that is, the measured AUC) purely by chance. The threshold below which a result is considered statistically significant is called the significance level and is denoted by \(\alpha\). We use the standard significance threshold of 5\% as our starting point: \(\alpha=0.05\). This is the acceptable probability of a false positive: the model may detect an apparent relationship between ingress charts and earthquakes when no such relationship exists. On average, this would happen in 5 out of 100 experiments.
 
-In our experiment, the hypothesis \(H_1\) is tested twice: first using the linear model and then using the neural network. However, the overall hypothesis \(H_1\) is accepted if \textbf{at least one} model satisfies the criterion specified in Section 5.2. Thus, a random false positive has 2 opportunities to occur: an astrological relationship will be considered detected if either model passes the \(H_1\) criterion.
+In our experiment, the hypothesis \(H_1\) is tested twice: first using logistic regression and then using boosting. However, the overall hypothesis \(H_1\) is accepted if \textbf{at least one} model satisfies the criterion specified in Section 5.2. Thus, a random false positive has 2 opportunities to occur: a relationship will be considered detected if either model passes the \(H_1\) criterion.
 
 Suppose each model is tested at the 5\% significance level. If the results of the two models are independent, the probability that at least one of them produces a false positive is
 
@@ -2072,7 +2192,7 @@ Suppose each model is tested at the 5\% significance level. If the results of th
 
 which is almost 10\%, rather than 5\%.
 
-\textbf{Bonferroni correction.} To keep the overall significance level of the experiment at 5\%, we divide it by the number of tests. This is the simplest correction for multiple comparisons and is known as the Bonferroni correction. Since we perform two tests, one for each model, we obtain
+\textbf{Bonferroni correction.} To keep the overall significance level of the experiment at 5\%, we divide it by the number of tests. This is the simplest correction for multiple comparisons and is known as the Bonferroni correction \citep{bonferroni1936}. Since we perform two tests, one for each model, we obtain
 
 \[
 \alpha_{\text{corr}}=0.05/2=0.025.
@@ -2080,7 +2200,7 @@ which is almost 10\%, rather than 5\%.
 
 A result from an individual model is therefore considered statistically significant only if \(p<0.025\).
 
-The example above, which gives a 9.75\% probability of a false positive, assumes that the results of the two models are independent. In reality, both models are trained on the same data, so their results are partially correlated. If the linear model happens to produce a statistically significant result by chance when no relationship exists, the neural network is also likely to do so. Consequently, the actual risk of a false positive will be lower than 9.75\%. The Bonferroni correction therefore remains valid regardless of the degree of dependence between the two tests.
+The example above, which gives a 9.75\% probability of a false positive, assumes that the results of the two models are independent. In reality, both models are trained on the same data, so their results are partially correlated. If logistic regression happens to produce a statistically significant result by chance when no relationship exists, boosting is also likely to do so. Consequently, the actual risk of a false positive will be lower than 9.75\%. The Bonferroni correction therefore remains valid regardless of the degree of dependence between the two tests.
 
 \subsection{5.2. Criterion for an Individual Model}\label{criterion-for-an-individual-model}
 
@@ -2101,7 +2221,7 @@ Why are both conditions necessary? They answer different questions:
 \item
   The condition \(p<0.025\) answers the question: "Could this AUC have been obtained by chance?" If \(p\geq0.025\), a model with no predictive power could produce an AUC at least this high in 2.5\% or more of experiments. In other words, we would be unable to distinguish the result from random guessing, regardless of how high the AUC might be.
 \item
-  The condition \(AUC>0.55\) answers the question: "How accurate are the model\textquotesingle s predictions?" In other words, "How strong is the astrological signal that the model identified during training?" A statistically significant \(p\)-value tells us only that AUC is higher than chance (that is, higher than 0.5); it does not tell us by how much. Given a sufficiently large number of examples, even a weak astrological signal can become statistically significant. The threshold of 0.55 therefore establishes in advance what level of AUC we are willing to regard as an accurate model prediction, or as a "real astrological signal" detected by the model.
+  The condition \(AUC>0.55\) answers the question: "How accurate are the model\textquotesingle s predictions?" In other words, "How strong is the relationship (presumably astrological in nature) that the model identified during training?" A statistically significant \(p\)-value tells us only that AUC is higher than chance (that is, higher than 0.5); it does not tell us by how much. Given a sufficiently large number of examples, even a weak relationship can become statistically significant. The threshold of 0.55 therefore establishes in advance what level of AUC we are willing to regard as an accurate model prediction, or as a "real relationship" detected by the model.
 \end{enumerate}
 
 Neither condition can replace the other. For example:
@@ -2128,39 +2248,39 @@ This threshold is not derived from a mathematical formula. It is simply a decisi
 SE=\sqrt{\frac{2N+1}{12N^2}},
 \]
 
-where \(N\) is the number of pairs in the test set. For example, with \(N=2000\) pairs, \(SE\approx0.009\), or approximately 0.01. In 95\% of experiments, the random deviation of the observed AUC from its true value would not exceed \(1.96\cdot SE\).
+where \(N\) is the number of pairs in the test set \citep{hanley1982}. For example, with \(N=2000\) pairs, \(SE\approx0.009\), or approximately 0.01. In 95\% of experiments, the random deviation of the observed AUC from its true value would not exceed \(1.96\cdot SE\).
 
-How wide the random variation will be in this experiment depends on how many pairs end up in the test block. The number of pairs can be estimated in advance from the catalogue itself. The code in the repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} (Section 6.2; the estimate is produced by the script \texttt{estimate\_test\_sample\_size.py}) selects from version 13.0 of the ISC-GEM catalogue the events of the 2014--2021 test block that have passed the filters (Section 2.1.2) and applies the deduplication rule to them---one mainshock per location and year (Section 2.1.4). After filtering, 2,778 events remain; after deduplication, 1,666 mainshocks in 775 locations. Each mainshock corresponds to at most one pair, so the test block will contain at most 1,666 pairs: declustering (Section 2.1.3) and the search for a quiet year (Section 2.2) can only reduce their number. The exact number of pairs \(N\) and of location groups in the test block is given in the report (Section 6.1). With \(N=1666\) pairs, the formula above gives \(SE\approx0.010\); the figures and the table below are constructed for this value. Declustering and the search for a quiet year remove a part of these candidates, so the number of pairs will be smaller than 1,666 and the variation will be wider. For example, with 1,000 pairs the formula gives \(SE\approx0.013\): the chance ceiling rises to approximately 0.53, and a relationship with a true AUC of 0.58 exceeds the threshold in about 99\% of experiments instead of 99.9\%. The figures and the table below are therefore an optimistic estimate of the statistical power.
+How wide the random variation will be in this experiment depends on how many pairs end up in the test block. The number of pairs can be estimated in advance from the catalogue itself. The code in the repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} (Section 6.2; the estimate is produced by the script \texttt{estimate\_test\_sample\_size.py}) selects from version 13.0 of the ISC-GEM catalogue the events of the 2014--2021 test block that have passed the filters (Section 2.1.2) and applies the deduplication rule to them---one mainshock per location and year (Section 2.1.4). After filtering, 2,778 events remain; after deduplication, 1,666 mainshocks in 775 locations. Each mainshock corresponds to at most one pair, so the test block will contain at most 1,666 pairs: declustering (Section 2.1.3) and the search for a quiet year (Section 2.2) can only reduce their number. The exact number of pairs \(N\) and of location groups in the test block is given in the report (Section 6.1). The number 1,666 is the upper bound: with \(N=1666\) pairs, the formula above gives \(SE\approx0.010\). Declustering and the search for a quiet year remove a part of these candidates: by the rule of Section 2.2.7, about 1,000 pairs remain in the test block. With \(N=1000\) the formula gives \(SE\approx0.013\); the figures and the table below are constructed for this number (calculated by the script \texttt{auc\_spread.py} of the same repository).
 
 The idea is illustrated graphically below.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-11.pdf}
-\caption{\emph{Illustrative figure: The chance ceiling. With a standard error of \(SE\approx0.010\), almost the entire null distribution of AUC lies to the left of \(0.5+1.96\cdot SE\approx0.52\).}}
+\caption{\emph{Illustrative figure: The chance ceiling. With a standard error of \(SE\approx0.013\), almost the entire null distribution of AUC lies to the left of \(0.5+1.96\cdot SE\approx0.525\).}}
 \end{figure}
 
 In reality, this is an optimistic estimate. In our case, examples from the same location are dependent: they share a common seismological setting. The actual variation is therefore wider, and the real chance ceiling will be higher.
 
-For the AUC threshold, this has two implications. A threshold within the range of random variation (the grey area in the figure above) would add nothing to the condition \(p<0.025\). By contrast, the threshold (AUC = 0.55) lies above the chance ceiling, with a margin of approximately 0.03.
+For the AUC threshold, this has two implications. A threshold within the range of random variation (the grey area in the figure above) would add nothing to the condition \(p<0.025\). By contrast, the threshold (AUC = 0.55) lies above the chance ceiling, with a margin of approximately 0.025.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-12.pdf}
-\caption{\emph{Illustrative figure: The position of the threshold at 0.55. The blue distribution represents AUC values across repeated experiments in the absence of an astrological relationship (true AUC ≈ 0.50); the orange distribution represents the case in which a relationship exists (true AUC ≈ 0.58). The standard error in both cases is \(SE\approx0.010\). The chance ceiling in the null distribution (blue curve) is 0.52, representing the upper boundary of random variation. The threshold of 0.55 lies safely above it.}}
+\caption{\emph{Illustrative figure: The position of the threshold at 0.55. The blue distribution represents AUC values across repeated experiments in the absence of a relationship (true AUC ≈ 0.50); the orange distribution represents the case in which a relationship exists (true AUC ≈ 0.58). The standard error in both cases is \(SE\approx0.013\). The chance ceiling in the null distribution (blue curve) is 0.525, representing the upper boundary of random variation. The threshold of 0.55 lies safely above it.}}
 \end{figure}
 
-\textbf{Consideration 2. The threshold must ensure high statistical power.} We do not know in advance how strong the astrological relationship is, assuming that one exists at all. Therefore, the experiment is designed to answer the question "Is there at least a weak relationship?" rather than "Is the relationship strong?" The threshold separates random guessing from the weakest relationship that the experiment is still capable of detecting.
+\textbf{Consideration 2. The threshold must ensure high statistical power.} We do not know in advance how strong the relationship is, assuming that one exists at all. Therefore, the experiment is designed to answer the question "Is there at least a weak relationship?" rather than "Is the relationship strong?" The threshold separates random guessing from the weakest relationship that the experiment is still capable of detecting.
 
-Suppose that the true AUC is equal to the threshold value (0.55 in our example). The measured AUC fluctuates around its true value with approximately the same amount of variation as in the absence of a relationship. Consequently, in this situation, the astrological signal is detected in only half of the experiments: in half of them, the measured AUC exceeds the threshold, while in the other half it falls below it.
+Suppose that the true AUC is equal to the threshold value (0.55 in our example). The measured AUC fluctuates around its true value with approximately the same amount of variation as in the absence of a relationship. Consequently, in this situation, the relationship is detected in only half of the experiments: in half of them, the measured AUC exceeds the threshold, while in the other half it falls below it.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-13.pdf}
 \caption{\emph{Illustrative figure: A relationship at the detection boundary. If the true AUC is 0.55, the measured AUC exceeds the threshold in only about half of the experiments (green area). In the remaining experiments, the relationship is not detected (pink area).}}
 \end{figure}
 
-The stronger the relationship, the more reliably it is detected. With \(SE\approx0.010\), the results are as follows:
+The stronger the relationship, the more reliably it is detected. With \(SE\approx0.013\), the results are as follows:
 
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
@@ -2176,48 +2296,48 @@ Proportion of experiments in which measured AUC exceeds 0.55
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-0.53 & 2\% \\
-0.54 & 16\% \\
+0.53 & 6\% \\
+0.54 & 22\% \\
 0.55 & 50\% \\
-0.56 & 84\% \\
-0.57 & 98\% \\
-0.58 & 99.9\% \\
+0.56 & 78\% \\
+0.57 & 94\% \\
+0.58 & 99\% \\
 0.60 & Almost 100\% \\
 \end{longtable}
 
 The proportion of experiments in which the measured AUC exceeds the threshold is, in essence, a measure of the statistical power of a single experiment.
 
-A detection rate of 50\% occurs at any threshold when the true AUC equals that threshold: if we set the threshold at 0.54, a relationship with a true AUC of 0.54 will also be detected in half of the experiments. Thus, the 50\% power level does not, by itself, determine the threshold. The table illustrates something else: the threshold marks the midpoint of the transition zone. Below the threshold, a small proportion of experiments may still detect an astrological relationship; at an AUC of 0.57 or higher, the relationship is detected almost every time. In other words, the model\textquotesingle s predictions are consistently better than random guessing. With \(SE\approx0.010\), the transition zone extends approximately from 0.54 to 0.57.
+A detection rate of 50\% occurs at any threshold when the true AUC equals that threshold: if we set the threshold at 0.54, a relationship with a true AUC of 0.54 will also be detected in half of the experiments. Thus, the 50\% power level does not, by itself, determine the threshold. The table illustrates something else: the threshold marks the midpoint of the transition zone. Below the threshold, a small proportion of experiments may still detect a relationship; at an AUC of 0.57 or higher, the relationship is detected almost every time. In other words, the model\textquotesingle s predictions are consistently better than random guessing. With \(SE\approx0.013\), the transition zone extends approximately from 0.54 to 0.57.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-14.pdf}
-\caption{\emph{Illustrative figure: The astrological relationship is somewhat stronger here, so the trained model achieves greater predictive accuracy. With a true AUC of 0.58, almost the entire distribution lies to the right of the 0.55 threshold: the relationship is detected in approximately 99.9\% of experiments, while only about 0.1\% of the distribution falls within the pink area near the threshold.}}
+\caption{\emph{Illustrative figure: The relationship is somewhat stronger here, so the trained model achieves greater predictive accuracy. With a true AUC of 0.58, almost the entire distribution lies to the right of the 0.55 threshold: the relationship is detected in approximately 99\% of experiments, while only about 1\% of the distribution falls within the pink area near the threshold.}}
 \end{figure}
 
-Thus, with a threshold of 0.55, the experiment reliably detects an astrological relationship when its AUC is approximately 0.56--0.57 or higher. Dependence between examples from the same locations makes the situation less favourable: the distribution becomes wider, and the green area in the graph becomes smaller. For example, with \(SE=0.02\), a relationship with a true AUC of 0.58 is detected in 93\% of experiments, while one with an AUC of 0.56 is detected in 69\%.
+Thus, with a threshold of 0.55, the experiment reliably detects a relationship when its AUC is approximately 0.57 or higher. Dependence between examples from the same locations makes the situation less favourable: the distribution becomes wider, and the green area in the graph becomes smaller. For example, with \(SE=0.02\), a relationship with a true AUC of 0.58 is detected in 93\% of experiments, while one with an AUC of 0.56 is detected in 69\%.
 
-This means that the second consideration places an upper limit on the threshold. A higher threshold would conceal some astrological relationships that the experiment could otherwise detect. For example, with a high threshold of 0.65, existing astrological relationships with true AUC values between 0.56 and 0.64 would remain undetected, even though, at a threshold of 0.55, the experiment would detect them in more than 84\% of experiments. In other words, raising the threshold reduces the statistical power of an individual test. It is therefore preferable to set the threshold as low as possible. However, its lower limit is determined by the chance ceiling (Consideration 1).
+This means that the second consideration places an upper limit on the threshold. A higher threshold would conceal some relationships (presumably astrological in nature) that the experiment could otherwise detect. For example, with a high threshold of 0.65, existing relationships with true AUC values between 0.56 and 0.64 would remain undetected, even though, at a threshold of 0.55, the experiment would detect them in more than 78\% of experiments. In other words, raising the threshold reduces the statistical power of an individual test. It is therefore preferable to set the threshold as low as possible. However, its lower limit is determined by the chance ceiling (Consideration 1).
 
-The threshold is thus constrained from below by random variation, which ends at approximately 0.52, and from above by relationships that the experiment detects almost certainly, beginning at approximately 0.57. The round value of 0.55 is chosen within this narrow interval.
+The threshold is thus constrained from below by random variation, which ends at approximately 0.525, and from above by relationships that the experiment detects almost certainly, beginning at approximately 0.57. The round value of 0.55 is chosen within this narrow interval.
 
-For the same reason, a negative result does not mean that no relationship exists: the experiment may simply fail to detect an astrological relationship whose AUC is below 0.55--0.56 (Section 5.4).
+For the same reason, a negative result does not mean that no relationship exists: the experiment may simply fail to detect a relationship whose AUC is below 0.55--0.57 (Section 5.4).
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-15.pdf}
-\caption{\emph{Illustrative figure: The outcome of the two considerations. The blue distribution represents the measured AUC in the absence of an astrological relationship (true AUC 0.50); the orange distribution represents the case of a relationship with a true AUC of 0.58. The standard error in both cases is \(SE\approx0.010\). Random variation ends at about 0.52, while a relationship with an AUC of 0.58 is detected in 99.9\% of experiments. The threshold of 0.55 is chosen within the narrow gap between them.}}
+\caption{\emph{Illustrative figure: The outcome of the two considerations. The blue distribution represents the measured AUC in the absence of a relationship (true AUC 0.50); the orange distribution represents the case of a relationship with a true AUC of 0.58. The standard error in both cases is \(SE\approx0.013\). Random variation ends at about 0.525, while a relationship with an AUC of 0.58 is detected in 99\% of experiments. The threshold of 0.55 is chosen within the narrow gap between them.}}
 \end{figure}
 
-\textbf{Scale for the strength of the relationship.} The protocol establishes the following scale for describing the astrological relationship found: AUC below 0.55 --- no relationship has been detected, the accuracy of the model did not exceed the detection threshold; from 0.55 to 0.65 --- a weak relationship has been detected in the test set; from 0.65 to 0.80 --- a moderate relationship has been detected in the test set; above 0.80 --- a strong relationship has been detected in the test set.
+\textbf{Scale for the strength of the relationship.} The protocol establishes the following scale for describing the relationship found (presumably astrological in nature): AUC below 0.55 --- no relationship has been detected, the accuracy of the model did not exceed the detection threshold; from 0.55 to 0.65 --- a weak relationship has been detected in the test set; from 0.65 to 0.80 --- a moderate relationship has been detected in the test set; above 0.80 --- a strong relationship has been detected in the test set.
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-16.pdf}
-\caption{\emph{Illustrative figure: A scale of the strength of the astrological relationship according to AUC. The threshold of 0.55 separates random guessing from a weak relationship.}}
+\caption{\emph{Illustrative figure: A scale of the strength of the relationship (presumably astrological in nature) according to AUC. The threshold of 0.55 separates random guessing from a weak relationship.}}
 \end{figure}
 
-The scale begins where random guessing ends: its lower boundary coincides with the threshold of 0.55. The values 0.65 and 0.70 lie within the scale: 0.65 marks the boundary between a weak and a moderate relationship, while 0.70 falls within the moderate range. These values represent levels of strength of the astrological relationship (essentially, effect size), not criteria for its existence. They therefore cannot serve as detection thresholds.
+The scale begins where random guessing ends: its lower boundary coincides with the threshold of 0.55. The values 0.65 and 0.70 lie within the scale: 0.65 marks the boundary between a weak and a moderate relationship, while 0.70 falls within the moderate range. These values represent levels of strength of the relationship (essentially, effect size), not criteria for its existence. They therefore cannot serve as detection thresholds.
 
 The scale describes the predictive accuracy measured in the test set. The word "relationship" is used here in the sense of Section 5.9: a detected relationship is not by itself evidence of astrological causation, and it may also reflect an unaccounted-for artifact (Section 7.3).
 
@@ -2269,10 +2389,10 @@ A practical negative result is declared only when:
   For \textbf{both} models, the upper bound of the 95\% confidence interval is below 0.55.
 \end{itemize}
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-17.pdf}
-\caption{\emph{Illustrative figure: the numbers are taken as examples, for illustration. The dome is the distribution of the AUC estimate of one model (Section 4.1.2). Its central part is the 95\% confidence interval, that is, all the AUC values that it does not rule out. The entire interval lies to the left of the threshold of 0.55: even the upper bound---an optimistic estimate---does not reach the level that we have agreed to regard as the detection threshold for an astrological relationship. The condition must hold for both models: for the second model, the interval must also lie to the left of the threshold.}}
+\caption{\emph{Illustrative figure: the numbers are taken as examples, for illustration. The dome is the distribution of the AUC estimate of one model (Section 4.1.2). Its central part is the 95\% confidence interval, that is, all the AUC values that it does not rule out. The entire interval lies to the left of the threshold of 0.55: even the upper bound---an optimistic estimate---does not reach the level that we have agreed to regard as the detection threshold for a relationship. The condition must hold for both models: for the second model, the interval must also lie to the left of the threshold.}}
 \end{figure}
 
 By itself, a practical negative result is not rigorous proof that no relationship exists. Even with a negative result, the following remain possible:
@@ -2280,9 +2400,11 @@ By itself, a practical negative result is not rigorous proof that no relationshi
 \begin{itemize}
 \tightlist
 \item
-  A weaker effect---a relationship with an AUC below 0.55--0.56: the experiment does not always detect it, and at an AUC of 0.53 or below, only in isolated cases per hundred experiments (Section 5.2.1);
+  A weaker effect---a relationship with an AUC below 0.55--0.57: the experiment does not always detect it, and at an AUC of 0.54 or below, in fewer than one experiment out of four (Section 5.2.1);
 \item
-  A different encoding, a different model, or different years from the catalogue, which could reveal a strong astrological relationship in another experiment.
+  A different encoding, a different model, or different years from the catalogue, which could reveal a strong relationship in another experiment;
+\item
+  a relationship weaker than the one planted in the planted-signal check (Section 4.3): the weaker the relationship, the more rarely the experiment finds it.
 \end{itemize}
 
 \subsection{5.5. Special Case: Empty Test Set}\label{special-case-empty-test-set}
@@ -2298,20 +2420,20 @@ The grey zone means that the overall hypothesis \(H_1\) is not accepted, there i
 \begin{itemize}
 \tightlist
 \item
-  The AUC is above 0.55 (the strength of the astrological relationship, that is, the accuracy of the model\textquotesingle s forecasts, is above the detection threshold), but \(p\geq0.025\) (this may still well be chance);
+  The AUC is above 0.55 (the strength of the relationship, that is, the accuracy of the model\textquotesingle s forecasts, is above the detection threshold), but \(p\geq0.025\) (this may still well be chance);
 \item
   \(p<0.025\) (the signal is not random) and the upper bound of the confidence interval of at least one model is not below 0.55 (the interval reaches values of 0.55 and above---a signal of this level is not ruled out), but the AUC does not exceed 0.55 (the level of the signal is below the detection threshold). If the upper bound were below 0.55 for both models, this would be a practical negative result rather than the grey zone.
 \end{itemize}
 
 \textbf{Example.} Consider one model for which the three numbers shown in the figure were obtained on the test set: an observed AUC of 0.54, a confidence interval of {[}0.48, 0.60{]} and \(p\approx0.09\).
 
-\begin{figure}
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-18.pdf}
 \caption{\emph{Figure: A schematic illustration using simulated data. Three numbers of one example. On the left, the permutation test: the observed AUC of 0.54 and the share of the area of the null distribution to the right of it---this is the \(p\)-value. On the right, the bootstrap: the distribution of the AUC estimate and the 95\% confidence interval {[}0.48, 0.60{]}.}}
 \end{figure}
 
-Let us apply the rules in order. The overall hypothesis \(H_1\) is not accepted: the AUC is not above 0.55 (the signal is below the detection threshold), and \(p\geq0.025\) (the signal is most likely random). There is no ranking inversion: the AUC is above 0.5. There is no practical negative result: the upper bound of the confidence interval, 0.60, is above the threshold of 0.55, that is, the threshold lies inside the interval. The outcome is the grey zone: the data do not allow us to say either that there is an astrological signal or that there is none.
+Let us apply the rules in order. The overall hypothesis \(H_1\) is not accepted: the AUC is not above 0.55 (the signal is below the detection threshold), and \(p\geq0.025\) (the signal is most likely random). There is no ranking inversion: the AUC is above 0.5. There is no practical negative result: the upper bound of the confidence interval, 0.60, is above the threshold of 0.55, that is, the threshold lies inside the interval. The outcome is the grey zone: the data do not allow us to say either that there is a relationship or that there is none.
 
 The grey zone means uncertainty, not a hidden acceptance of \(H_0\).
 
@@ -2344,21 +2466,21 @@ The rules are applied in exactly this order: first, we test the overall hypothes
 
 \subsection{5.8. Examples}\label{examples}
 
-\textbf{Example 1.} Linear model: AUC = 0.562, \(p\)-value = 0.012, confidence interval {[}0.541, 0.583{]}. Neural network: AUC = 0.548, \(p\)-value = 0.08.
+\textbf{Example 1.} Logistic regression: AUC = 0.562, \(p\)-value = 0.012, confidence interval {[}0.541, 0.583{]}. Boosting: AUC = 0.548, \(p\)-value = 0.08.
 
-The linear model satisfies both criteria. The overall hypothesis \(H_1\), shared by the two models, is accepted, regardless of the fact that the neural network does not meet the criteria.
+Logistic regression satisfies both criteria. The overall hypothesis \(H_1\), shared by the two models, is accepted, regardless of the fact that boosting does not meet the criteria.
 
-\textbf{Example 2.} Linear model: AUC = 0.521, confidence interval {[}0.493, 0.548{]}. Neural network: AUC = 0.526, confidence interval {[}0.497, 0.549{]}.
+\textbf{Example 2.} Logistic regression: AUC = 0.521, confidence interval {[}0.493, 0.548{]}. Boosting: AUC = 0.526, confidence interval {[}0.497, 0.549{]}.
 
 Neither model satisfies the \(H_1\) criterion, but the upper confidence-interval bound for both models is below 0.55. This is a practical negative result, within the limited scope of the conclusion.
 
-\textbf{Example 3.} Linear model: AUC = 0.561, \(p\)-value = 0.04, confidence interval {[}0.512, 0.610{]}. Neural network: AUC = 0.535, \(p\)-value = 0.09, confidence interval {[}0.486, 0.584{]}.
+\textbf{Example 3.} Logistic regression: AUC = 0.561, \(p\)-value = 0.04, confidence interval {[}0.512, 0.610{]}. Boosting: AUC = 0.535, \(p\)-value = 0.09, confidence interval {[}0.486, 0.584{]}.
 
 The hypothesis \(H_1\) is not accepted. A practical negative result is also impossible: the upper confidence-interval bounds are not below 0.55. The outcome is therefore classified as a grey zone.
 
-\textbf{Example 4.} Linear model: AUC = 0.41, \(p_{low}\) = 0.004, confidence interval {[}0.33, 0.49{]}. Neural network: AUC = 0.52, \(p_{low}\) = 0.6.
+\textbf{Example 4.} Logistic regression: AUC = 0.41, \(p_{low}\) = 0.004, confidence interval {[}0.33, 0.49{]}. Boosting: AUC = 0.52, \(p_{low}\) = 0.6.
 
-The hypothesis \(H_1\) is not accepted, but the linear model exhibits ranking inversion. This is a diagnostic outcome that requires an investigation of possible implementation errors. It is not classified as a practical negative result, even though the upper confidence-interval bound for the linear model is below 0.55.
+The hypothesis \(H_1\) is not accepted, but logistic regression exhibits ranking inversion. This is a diagnostic outcome that requires an investigation of possible implementation errors. It is not classified as a practical negative result, even though the upper confidence-interval bound for logistic regression is below 0.55.
 
 \subsection{\texorpdfstring{5.9. What Does Acceptance of the Overall Hypothesis \texorpdfstring{\(H_1\)}{H1} Mean?}{5.9. What Does Acceptance of the Overall Hypothesis H\_1 Mean?}}\label{what-does-acceptance-of-the-overall-hypothesis-h_1-mean}
 
@@ -2382,7 +2504,7 @@ It does not prove:
   that the model can be applied universally to all earthquakes.
 \end{itemize}
 
-The strength of the astrological relationship detected does not change the scope of this conclusion. According to the scale in Section 5.2.1, a relationship with an AUC of 0.55--0.65 is weak, an AUC of 0.65--0.80 indicates a moderate relationship, and an AUC above 0.80 indicates a strong relationship. The stronger the relationship, the less reason there is to regard it as a chance finding. Nevertheless, even when the relationship is strong, the conclusion remains the same: a relationship has been detected, and it requires independent verification. A higher AUC increases confidence that the relationship is real, but it does not turn the finding into a claim that "the planets cause earthquakes."
+The strength of the relationship detected (presumably astrological in nature) does not change the scope of this conclusion. According to the scale in Section 5.2.1, a relationship with an AUC of 0.55--0.65 is weak, an AUC of 0.65--0.80 indicates a moderate relationship, and an AUC above 0.80 indicates a strong relationship. The stronger the relationship, the less reason there is to regard it as a chance finding. Nevertheless, even when the relationship is strong, the conclusion remains the same: a relationship has been detected, and it requires independent verification. A higher AUC increases confidence that the relationship is real, but it does not turn the finding into a claim that "the planets cause earthquakes."
 
 A positive result requires independent replication.
 
@@ -2445,7 +2567,9 @@ The report must provide information about feature encoding:
 \item
   Means \(\mu_j\) and standard deviations \(\sigma_j\), calculated from the training set (Section 2.3.10);
 \item
-  Final number of features (Sections 2.3.9 and 2.3.10).
+  Final number of features after the three steps (Sections 2.3.9 and 2.3.10);
+\item
+  The list of the features left for logistic regression after the selection, and their number (Section 2.3.10).
 \end{itemize}
 
 The report must also include information about model training:
@@ -2459,9 +2583,9 @@ The report must also include information about model training:
 \item
   \(AUC_{max}\), the list of practically equivalent hyperparameter configurations, and the selection rule applied (Section 3.2);
 \item
-  Selected settings for both models (Sections 3.3.1 and 3.3.2), or an explicit statement that the fallback configuration was used (Section 3.2);
+  Selected settings for both models (Sections 3.3.1 and 3.3.2), or an explicit statement that the fallback configuration was used (Section 3.2) or that no feature is left for logistic regression (Section 3.2);
 \item
-  Convergence information for each training run, including \texttt{n\_iter\_} for the neural network (Sections 3.3.1 and 3.3.2);
+  Convergence information for the training of logistic regression, including \texttt{n\_iter\_} (Section 3.3.1);
 \item
   Confirmation that the validation block was not used for its own feature preprocessing and that the test block was not used for training or hyperparameter tuning (Sections 2.2.2 and 2.3.10).
 \end{itemize}
@@ -2481,9 +2605,9 @@ After the final test and statistical processing of the resulting AUC values, the
 \begin{minipage}[b]{\linewidth}\raggedright
 Metric
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Linear model
+Logistic regression
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Neural network
+Boosting
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -2539,7 +2663,7 @@ For each model, the proportions of simulations are given:
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}lll@{}}
 \toprule\noalign{}
-Proportion of simulations & Linear model & Neural network \\
+Proportion of simulations & Logistic regression & Boosting \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -2548,6 +2672,33 @@ With \(p<0.025\) & result & result \\
 With \(p_{low}<0.025\) & result & result \\
 With \(H_1\) accepted & result & result \\
 With a ranking inversion & result & result \\
+\end{longtable}
+
+\subsection{6.5. Planted-Signal Check}\label{planted-signal-check-1}
+
+The report includes the result of the planted-signal check (Section 4.3), carried out before the final evaluation:
+
+\begin{itemize}
+\tightlist
+\item
+  the number of simulations (100) and the initial value \texttt{SEED\_POS};
+\item
+  the outcome under the pass rule: whether the check is passed;
+\item
+  if the check was not passed on the first attempt, the cause found and the correction made.
+\end{itemize}
+
+For each model, the proportion of simulations is given:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Proportion of simulations & Logistic regression & Boosting \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+With \(H_1\) accepted & result & result \\
 \end{longtable}
 
 \section{7. Limitations of the Conclusions}\label{limitations-of-the-conclusions}
@@ -2572,7 +2723,7 @@ The conclusions apply specifically to the retained matched pairs. They must not 
 
 \subsection{7.2. One Catalogue and One Historical Period}\label{one-catalogue-and-one-historical-period}
 
-The test sample includes only the years 2014--2021 from the ISC-GEM catalogue.
+The test sample includes only the years 2014--2021 from the ISC-GEM catalogue. It holds only eight moments of ingress---one per year---and all the charts of the test sample are built on them.
 
 Even a perfectly executed protocol cannot rule out peculiarities specific to:
 
@@ -2610,7 +2761,7 @@ However, the following possibilities remain:
   Violations of the exchangeability assumption.
 \end{itemize}
 
-A small \(p\)-value does not, by itself, establish any of these possibilities as the explanation for the result, but neither does it rule them out. The no-signal check (Section 4.2) answers a different question: how often the procedure accepts \(H_1\) when there is certainly no relationship between the charts and the labels. It checks the statistical procedure and cannot detect a non-astrological relationship between the features and the labels in real data.
+A small \(p\)-value does not, by itself, establish any of these possibilities as the explanation for the result, but neither does it rule them out. The no-signal check (Section 4.2) answers a different question: how often the experiment accepts \(H_1\) when there is certainly no relationship between the charts and the labels. It checks the design of the experiment and cannot detect a non-astrological relationship between the features and the labels in real data.
 
 In statistics, it is important to distinguish between two statements: "The result is unlikely under the specified null model" and "We have ruled out all alternative explanations." The permutation test helps assess the first statement. It cannot automatically guarantee the second. Therefore, methodological limitations must remain explicitly listed even when the result formally satisfies the decision rule.
 
@@ -2656,7 +2807,9 @@ A negative result may mean that the selected encoding does not contain a detecta
 
 Hyperparameter tuning on the validation block reduces the risk of using an arbitrarily chosen configuration that performs poorly, but it does not guarantee optimality. The predefined hyperparameter sets cover only a limited number of fixed values. Hyperparameter selection depends on a validation block only 6 years long and on a single fixed random seed. Moreover, final retraining uses a different composition of training pairs.
 
-Consequently, a practical negative result applies to the two tuned models and the specified training and validation procedure. It does not prove that a different model, a broader hyperparameter search, or another feature-encoding method would fail to detect a signal.
+Consequently, a practical negative result applies to the two tuned models and the specified design of the experiment. It does not prove that a different model, a broader hyperparameter search, or another feature-encoding method would fail to detect a signal.
+
+Logistic regression is trained only on those features that, taken one by one, differ in all the positive and the negative examples (Section 2.3.10). A relationship that is not visible in any single feature and manifests itself only in a combination of features is lost for logistic regression; boosting captures such combinations only in part. Therefore a practical negative result does not rule out a relationship of this kind.
 
 \subsection{7.6. Independent Replication}\label{independent-replication}
 
@@ -2674,7 +2827,7 @@ One might ask why we should not also test how the results change when we use a d
 
 Sensitivity analysis is not part of this protocol, and this has been decided in advance. The test block is evaluated exactly once (Section 1.3). If, after seeing the initial result, we were to change, for example, the grid-cell size or the feature encoding and test the model again on the same test years, each such modification would constitute another attempt to obtain a statistically significant result by chance. The resulting \(p\)-value would no longer answer the question it was designed to address.
 
-Each of the alternatives listed above constitutes a separate experiment, with its own predefined procedure and decision rule. Such an experiment may be conducted after the present one has been concluded, but its result does not alter the original outcome.
+Each of the alternatives listed above constitutes a separate experiment, with its own predefined design and decision rule. Such an experiment may be conducted after the present one has been concluded, but its result does not alter the original outcome.
 
 \section{8. Brief Conclusion}\label{brief-conclusion}
 
@@ -2696,7 +2849,7 @@ The experiment can be summarized as a straightforward sequence:
 \item
   Repeat the entire data-processing pipeline from scratch and retrain both models on the full 1960--2012 training block. Leave 2013 as a temporal gap and do not use the 2014--2021 test block until the final evaluation.
 \item
-  Before the final evaluation, make sure that on data without signal the procedure accepts \(H_1\) no more often than stated (Section 4.2).
+  Before the final evaluation, make sure that on data without signal the experiment accepts \(H_1\) no more often than stated (Section 4.2), and that on data with a planted signal it finds the signal (Section 4.3).
 \item
   Calculate the AUC, the confidence interval accounting for location-based clustering, and the permutation-based \(p\)-value, simultaneously reversing the orientation of all pairs within each location.
 \item
@@ -2734,7 +2887,7 @@ The sine--cosine pair is also necessary because a cycle has not only a period bu
 The resulting function \(\hat x(t)\) might look like this:
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=125mm]{figures/fig-19.pdf}
 \end{figure}
@@ -2749,7 +2902,7 @@ The figure shows how weighted sums of simple functions of the year \(t\) are com
 Let us examine the individual components. The dashed line in the figure represents the trend component. Its slope is determined by the weight 0.004. The next figure shows the basis element itself, \(t-1990\). Multiplying it by the weight 0.004 simply makes the slope of the blue line less steep.
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=76mm]{figures/fig-20.pdf}
 \end{figure}
@@ -2762,7 +2915,7 @@ A constant term (an intercept) is then added to the trend component. In this exa
 \]
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=76mm]{figures/fig-21.pdf}
 \end{figure}
@@ -2775,7 +2928,7 @@ The weighted sum of the sine and cosine produces the same wave expressed in term
 \]
 
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=76mm]{figures/fig-22.pdf}
 \end{figure}
@@ -3040,13 +3193,408 @@ R_j^2=1-\frac{\sum_i r_{ij}^2}{\sum_i\big(x_{ij}-\bar{x}_j\big)^2}.
 
 The closer \(R_j^2\) is to 1, the more closely the feature resembles a smooth function of the year. This is a descriptive statistic: it is not used to select or discard features.
 
+\section{Appendix B. Algorithms of the Scripts}\label{appendix-b.-algorithms-of-the-scripts}
+
+\subsection{B.1. False Alarms of the Permutation Test}\label{b.1.-false-alarms-of-the-permutation-test}
+
+The script \texttt{false\_alarms.py} computes two tables of the protocol: the table of false alarms of the permutation test without balance by years (Section 2.2.5) and the same table for the pairs composed in chains (Section 4.1.1). Both tables answer one question: how often the permutation test fires falsely when the forecast of the model depends on the year more or less strongly.
+
+A false alarm is a situation in which the permutation test declares a result non-random on data that contain no relationship between the charts and the earthquakes. To learn how often this happens, the script repeats the calculation many times on random numbers, imitating the forecast of a model that cannot forecast at all. One such repetition of the calculation is called a simulation. In each simulation, the forecast of every example is built from random numbers.
+
+\textbf{1. The forecast of the model for an example.}
+
+In a simulation, every forecast of the model has two components. The first is tied to the year of the example itself. This part of the forecast is common to all the examples of one year. The second component is tied to the individual features of the chart.
+
+In Section 2.2.5 we imitate the forecasts of a model that cannot forecast. The examples of a pair belong to different years. The share \(s\) is fixed in advance and takes different values---one for each row of the table.
+
+Therefore, the calculation needs forecasts that contain no relationship with the earthquakes but depend on the year to a degree fixed in advance.
+
+Suppose we have the set of forecasts of a model with no predictive power over the whole test set. A set of forecasts is simply a set of numbers (one number for each example of a pair, and so for all the pairs). These numbers have a variance---the mean square of the deviation of a number from the mean.
+
+Then the share \(s\) is the part of the variance of all these forecasts that is tied to the year alone. For example, at \(s=0.2\), 20\% of the spread of all the forecasts on the test set is tied to the year.
+
+To obtain forecasts with a given share \(s\), the forecast of every example is composed of two terms, and both terms are random decimal numbers. The first term is taken one for the whole year, for all the examples of that year: this is the common part. The second term is generated at random for each example: this is the individual part of the forecast, which imitates the features of the ingress chart.
+
+Both numbers are added with weighting coefficients chosen so that the common part accounts for the share \(s\) of the variance of the resulting forecasts. The numbers themselves are drawn from the normal distribution with mean 0 and variance 1, so the forecasts are also normal with mean 0 and variance 1. For numbers of such a distribution, positive and negative values come up equally often, about two thirds of the numbers lie between \(-1\) and \(1\), and almost all lie between \(-3\) and \(3\).
+
+We define an artificial quantity \(f_i\)---a decimal number, the forecast of the model for the \(i\)-th example---equal to the sum of the common part and the individual part of the forecast:
+
+\[
+f_i=\sqrt{s}\cdot c_{t_i}+\sqrt{1-s}\cdot\varepsilon_i
+\]
+
+Here \(\sqrt{s}\) and \(\sqrt{1-s}\) are the weighting coefficients, \(\sqrt{s}\cdot c_{t_i}\) is the common part of the forecast, and \(\sqrt{1-s}\cdot\varepsilon_i\) is the individual part, which imitates the dependence on the features of the chart. The larger the number \(f_i\), the more strongly the model expects an earthquake. The quantities of the formula:
+
+\begin{itemize}
+\tightlist
+\item
+  \(t_i\) is the year of the \(i\)-th example: either a mainshock year or the quiet year of a pair;
+\item
+  \(c_t\) is a random decimal number taken one for all the examples of year \(t\): it sets the common part of the forecast, the part tied to the year alone;
+\item
+  \(\varepsilon_i\) is a random decimal number, individual to each example: it sets the individual part of the forecast;
+\item
+  \(s\) is the share of the common part of the forecast. It is a number from 0 to 1, fixed by a row of the table in Section 2.2.5.
+\end{itemize}
+
+Why are the weighting coefficients in this sum chosen in this way? We want the common part to account for the share \(s\) of the variance of the forecast over all the forecasts, and the individual part for the share \(1-s\). The roots in the formula ensure exactly this. The variance has two properties: when a random number is multiplied by \(a\), its variance is multiplied by \(a^2\); the variance of the sum of two independent numbers equals the sum of their variances. The numbers \(c_t\) and \(\varepsilon_i\) are independent, and the variance of each is 1. Therefore the variance of the forecast is
+
+\[
+D(f_i)=s\cdot D(c_t)+(1-s)\cdot D(\varepsilon_i)=s+(1-s)=1,
+\]
+
+where \(D(\cdot)\) is the variance of the quantity in brackets. The first term, \(s\), is the contribution of the common part of the forecast; the second, \(1-s\), is the contribution of the individual part. For example, at \(s=0.25\) the multipliers are \(\sqrt{0.25}=0.5\) and \(\sqrt{0.75}\approx0.87\); the common part accounts for \(0.5^2=0.25\) of the variance and the individual part for \(0.87^2\approx0.75\).
+
+\textbf{2. Ranks.}
+
+For each set of forecasts we need to compute the AUC. The AUC (Section 3.3.3) compares the forecasts pairwise: for each "mainshock year, quiet year" pair it checks which of the two examples has the higher forecast. By how much it is higher does not matter. The AUC is the proportion of "mainshock year, quiet year" pairs in which the forecast of the mainshock year is higher than the forecast of the quiet year.
+
+Let us show with an example that the AUC depends only on which forecasts are higher than which, and not on by how much. Let there be four examples: two mainshock years and two quiet years, with the following forecasts:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Example & Label & Forecast \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1 (mainshock year) & 0.9 \\
+2 & 0 (quiet year) & 0.2 \\
+3 & 1 (mainshock year) & \(-0.5\) \\
+4 & 0 (quiet year) & 0.4 \\
+\end{longtable}
+
+There are four pairs: each of the two mainshock years forms a pair with each of the two quiet years. Let us compare the forecasts in each pair:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pair of examples
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Forecast of the mainshock year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Forecast of the quiet year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Is the mainshock year higher?
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 and 2 & 0.9 & 0.2 & yes \\
+1 and 4 & 0.9 & 0.4 & yes \\
+3 and 2 & \(-0.5\) & 0.2 & no \\
+3 and 4 & \(-0.5\) & 0.4 & no \\
+\end{longtable}
+
+The mainshock year is higher in two pairs out of four, and the AUC is \(2/4=0.5\).
+
+Now let us give the same examples other forecasts with the same order: 90, 30, 20, 40. In the first pair 90 is greater than 30, in the second 90 is greater than 40, in the third 20 is less than 30, in the fourth 20 is less than 40. The answers are the same: "yes", "yes", "no", "no", and the AUC is again 0.5. The differences between the numbers have changed, but the result has not: the AUC depends only on which of the two examples is higher.
+
+Therefore, instead of the numbers \(f_i\) themselves we can take their places in the common order. Let us arrange the forecasts 0.9, 0.2, \(-0.5\), 0.4 in ascending order: \(-0.5\), 0.2, 0.4, 0.9. The place of an example in this order is called its \emph{rank}: the example with the lowest forecast has rank 1, the next one 2, and so on. The table of the example together with the ranks:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Example & Label & Forecast & Rank \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1 & 0.9 & 4 \\
+2 & 0 & 0.2 & 2 \\
+3 & 1 & \(-0.5\) & 1 \\
+4 & 0 & 0.4 & 3 \\
+\end{longtable}
+
+Through the ranks, computing the AUC is much simpler. Usually, by going through the pairs, we compare numbers as many times as there are pairs, that is, the number of mainshock years multiplied by the number of quiet years; with a thousand pairs this is a million comparisons. With the ranks nothing needs to be compared. Let us add up the ranks of the mainshock years: \(4+1=5\). If the mainshock years were the lowest, their ranks would be 1 and 2, and the sum 3; then they would not be higher than a single quiet year. Every quiet year that stands below a mainshock year raises that mainshock year by one place and adds one to the sum. Therefore the number of pairs in which the mainshock year is higher is \(5-3=2\)---the same number that going through the pairs gave. Instead of a million comparisons, one has to add up the ranks of the mainshock years and subtract one number.
+
+If several examples have equal forecasts, they occupy neighbouring places and share them equally: each receives the mean of its first and last place. As a formula:
+
+\[
+r_i=\frac{F(v_i)+L(v_i)}{2},
+\]
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(r_i\) is the rank of example \(i\);
+\item
+  \(v_i\) is the forecast of example \(i\); in this calculation it is the number \(f_i\);
+\item
+  \(F(v)\) is the first and \(L(v)\) the last of the places that the examples with forecast \(v\) occupy in the common order. If the forecast \(v\) occurs once, the first and the last place coincide, and the rank equals that place.
+\end{itemize}
+
+For example, the forecasts 10, 30, 20, 30 arranged in ascending order occupy places 1--4. The two forecasts 30 share places 3 and 4, and both receive rank 3.5. The ranks are 1, 3.5, 2, 3.5.
+
+\textbf{3. The AUC from the sum of ranks.}
+
+From the ranks, the AUC can be computed by one formula, without going through the pairs of examples. For this, the sum of the ranks of the examples of the mainshock years is taken, and we obtain:
+
+\[
+\mathrm{AUC}=\frac{R-\frac{P(P+1)}{2}}{P\cdot N},\qquad R=\sum_{i:\,y_i=1}r_i,
+\]
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(y_i\) is the label of example \(i\): 1 if it is a mainshock year and 0 if it is a quiet year (Section 1.4);
+\item
+  \(P\) and \(N\) are how many examples with label 1 and how many with label 0 the simulation has. Each pair gives one example of each kind, so \(P=N\);
+\item
+  \(R\) is the sum of the ranks of the examples with label 1.
+\end{itemize}
+
+For the example of item 2: \(P=N=2\), \(R=4+1=5\), and \(\mathrm{AUC}=(5-3)/4=0.5\)---the same number that the check of all four pairs gave.
+
+The sum of ranks \(R\) is the Wilcoxon statistic, and \(R-P(P+1)/2\) is the Mann--Whitney statistic; the AUC equals the latter divided by the number of pairs \(P\cdot N\) \citep{hanley1982,mannwhitney1947,wilcoxon1945}.
+
+\textbf{4. Permutations by location.}
+
+The permutation test (Section 4.1.1) compares the AUC obtained on the true labels with the AUC obtained when the labels are permuted. By the rule of the test, the labels change not one example at a time but at once in all the pairs of one location. Therefore, for each permutation the new labels of all the examples have to be obtained.
+
+We use the following method of computation. In each permutation, every location is assigned a random number equal to 0 or 1 with equal probability. If this number is 0, the labels of the pairs of the location stay as they are; if 1, they are swapped. The new label of example \(i\) in permutation \(j\) is obtained by the formula:
+
+\[
+y_i^{(j)}=y_i+z^{(j)}_{L_i}\pmod 2,
+\]
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(j\) is the number of the permutation, from 1 to \(B\); there are \(B\) permutations in all (\(B=1000\) in the script, item 5);
+\item
+  \(L_i\) is the location of example \(i\);
+\item
+  \(z^{(j)}_{L}\) is the random number for location \(L\) in permutation \(j\): 0 or 1.
+\end{itemize}
+
+The notation "modulo 2" means that the remainder of the division by 2 is taken from the sum: with \(z^{(j)}_{L}=1\) the label changes to the opposite one, and with \(z^{(j)}_{L}=0\) it stays the same.
+
+The observed value \(\mathrm{AUC}_{\mathrm{obs}}\) is the AUC computed by the formula of item 3 on the true labels. The AUC of permutation \(j\) is computed by the same formula, but with new labels. The forecasts do not change: every example keeps its number \(f_i\). The rank of an example is the place of its forecast among all the forecasts, so the ranks do not change either: every example keeps its rank. Only the labels change. In the formula of item 3 the sum \(R\) is composed of the ranks of the examples with label 1. After the permutation, label 1 belongs to other examples, and other ranks enter the sum.
+
+Let us show this with the example of item 2. Let these four examples be composed into two pairs: examples 1 and 2 are a pair in location \(L_1\), and examples 3 and 4 a pair in location \(L_2\). Take the permutation in which location \(L_1\) received the number 0 and location \(L_2\) the number 1. In the first pair the labels stayed as they were; in the second they were swapped:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Example
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Forecast \(f_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rank \(r_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+True label \(y_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Label in the permutation \(y_i^{(j)}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 0.9 & 4 & 1 & 1 \\
+2 & 0.2 & 2 & 0 & 0 \\
+3 & \(-0.5\) & 1 & 1 & 0 \\
+4 & 0.4 & 3 & 0 & 1 \\
+\end{longtable}
+
+The forecasts and the ranks are those of item 2. Only two labels changed: example 3 had label 1 and received 0, and example 4 the other way round. By the true labels, the sum takes the ranks of examples 1 and 3: \(4+1=5\). In this permutation, label 1 belongs to examples 1 and 4, and the sum takes their ranks: \(4+3=7\). The ranks are the same, but the sum is different, because the ranks of other examples enter it.
+
+For any permutation \(j\), the sum of the ranks of the examples with label 1 and the AUC of this permutation are written as follows:
+
+\[
+\mathrm{AUC}_{\mathrm{perm},j}=\frac{R^{(j)}-\frac{P(P+1)}{2}}{P\cdot N},\qquad R^{(j)}=\sum_{i=1}^{P+N}y_i^{(j)}\,r_i.
+\]
+
+In the sum \(R^{(j)}\) the new label of each example is multiplied by the rank of that example, and the products are added. For an example with label 0 the product is zero, so only the ranks of the examples with label 1 enter the sum. For the permutation of the table above: \(R^{(j)}=1\cdot4+0\cdot2+0\cdot1+1\cdot3=7\).
+
+In fact the script does not compute the sums \(R^{(j)}\) one per permutation. It writes out the labels of all the permutations at once into a single matrix: one row is the labels of all the examples in one permutation. In our example there are four permutations (in each of the two locations the labels can be swapped or left: \(2\cdot2=4\)), and the matrix looks like this:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Permutation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Labels of examples 1, 2, 3, 4
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sum of the ranks of the examples with label 1
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+labels not swapped & 1, 0, 1, 0 & 5 \\
+swapped in \(L_1\) & 0, 1, 1, 0 & 3 \\
+swapped in \(L_2\) & 1, 0, 0, 1 & 7 \\
+swapped in \(L_1\) and \(L_2\) & 0, 1, 0, 1 & 5 \\
+\end{longtable}
+
+The middle column holds the rows of the matrix that the script builds: in each row, the labels of all four examples in one permutation. The script writes the ranks of the examples, 4, 2, 1, 3, into a column and multiplies each row by it: the label of example 1 by the rank of example 1, the label of example 2 by the rank of example 2, and so on, and adds the products. For the third row this gives \(1\cdot4+0\cdot2+0\cdot1+1\cdot3=7\)---the same sum as above. In the script this is one multiplication of the whole matrix by the column of ranks: its result is at once the sums of all the permutations, and from them the script computes their AUC.
+
+\textbf{5. The \(p\)-value and the decision.}
+
+From the AUC that came out for each permutation, it has to be decided whether the permutation test fired in a single simulation. For this, by the rule of Section 4.1.1, the \(p\)-value is computed with the "plus one" correction:
+
+\[
+p=\frac{k+1}{B+1},
+\]
+
+where \(k\) is the number of permutations whose AUC is not below the observed one, that is, \(\mathrm{AUC}_{\mathrm{perm},j}\ge\mathrm{AUC}_{\mathrm{obs}}\). The permutation test fires when \(p<\alpha\). Here \(\alpha=0.025\) is the significance level with the Bonferroni correction (Section 5.1). In a simulation there is no relationship, so a single simulation in which \(p<\alpha\) is counted as a false alarm. In the script \(B=1000\); in the experiment itself there are 10,000 permutations (Section 4.1.1).
+
+The condition \(p<\alpha\) means the same as \(k+1<\alpha(B+1)\). With \(B=1000\) and \(\alpha=0.025\) this means: there must be at most 24 permutations out of 1000 with an AUC not below the observed one.
+
+\textbf{6. The threshold of firing.}
+
+For the second table (Section 4.1.1) we need to know from which AUC the permutation test fires in a given simulation. For this, the quantile is taken from the AUCs of all the permutations:
+
+\[
+\mathrm{AUC}_{\alpha}=\mathrm{quantile}_{1-\alpha}\left(\mathrm{AUC}_{\mathrm{perm},1},\ldots,\mathrm{AUC}_{\mathrm{perm},B}\right).
+\]
+
+The quantile of level \(1-\alpha=1-0.025=0.975\) is the number that 97.5\% of all the numbers of the set do not exceed. Therefore the share of permutations with an AUC not below \(\mathrm{AUC}_{\alpha}\) equals \(\alpha=0.025\). The quantity \(\mathrm{AUC}_{\alpha}\) shows, approximately, from which value the observed AUC leads to firing.
+
+\textbf{7. A row of the table.}
+
+Now the results of the simulations are gathered into a row of the table of false alarms (Section 2.2.5 or 4.1.1). Each row of the table corresponds to one share \(s\), and \(E\) simulations are made for it. In each simulation the condition \(p<\alpha\) is checked, and the simulations in which it holds are counted. When all the simulations have been run, the share of false alarms is:
+
+\[
+F=\frac{m}{E},\qquad
+\overline{\mathrm{AUC}}_{\alpha}=\frac{1}{E}\sum_{e=1}^{E}\mathrm{AUC}_{\alpha,e},
+\]
+
+where:
+
+\begin{itemize}
+\tightlist
+\item
+  \(E\) is the number of simulations made for a row of the tables;
+\item
+  \(m\) is the number of simulations with a false alarm;
+\item
+  \(F\) is the share of simulations with a false alarm; it is a column of the table;
+\item
+  \(e\) is the number of the simulation, from 1 to \(E\);
+\item
+  \(\mathrm{AUC}_{\alpha,e}\) is the threshold (item 6) in simulation \(e\);
+\item
+  \(\overline{\mathrm{AUC}}_{\alpha}\) is the mean threshold over all the simulations of a row. The script prints it only for the second table, to the terminal; it is not in the table of Section 4.1.1.
+\end{itemize}
+
+\textbf{The general algorithm for using the formulas.} Each simulation consists of three steps.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  We compose the pairs of examples. The events of the test block receive quiet years as their pairs. For the first table, each event takes a random year from its candidates, one event at a time. For the second table, the pairs are composed by the rule of chains (Section 2.2.7). Each pair gives two examples: a mainshock year with label 1 and a quiet year with label 0. For each example, its year \(t_i\) and its location \(L_i\) are known.
+\item
+  For each row of the table, that is, for each share \(s\), we build the forecast of every example (item 1), replace the forecasts by ranks (item 2), compute the observed AUC (item 3) and the AUC of all the \(B\) permutations (item 4). Then, by the \(p\)-value (item 5), we decide whether there is a false alarm, and find the threshold (item 6).
+\item
+  When all the simulations of each row of the table have been run, the formula of item 7 gives the complete data for that row.
+\end{enumerate}
+
+For the first table, 1000 simulations are made for each row, and each row is computed separately: the random numbers for it are drawn anew. For the second table, 4000 simulations are made; in each simulation the pairs are composed once, and then all eight rows are computed with them. This is possible because the composition of the pairs does not depend on the share \(s\), while the forecast and the permutation test do.
+
+\textbf{An example of the work of the script on three pairs.} Let three pairs be composed in the test block: in location \(L_1\) the mainshock year 2014 received 2015 as its pair, in \(L_2\) these are 2015 and 2016, and in \(L_3\), 2014 and 2016. Take \(s=1\), and let the random numbers for the common part of the forecast come out as follows: \(c_{2014}=0.9\), \(c_{2015}=0.2\), \(c_{2016}=-0.7\). By the formula of item 1, at \(s=1\) the forecast equals the number of the year. By the formulas of items 1--3 we obtain:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Example \(i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Year \(t_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Location \(L_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Label \(y_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Forecast \(f_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rank \(r_i\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2014 & \(L_1\) & 1 & 0.9 & 5.5 \\
+2 & 2015 & \(L_2\) & 1 & 0.2 & 3.5 \\
+3 & 2014 & \(L_3\) & 1 & 0.9 & 5.5 \\
+4 & 2015 & \(L_1\) & 0 & 0.2 & 3.5 \\
+5 & 2016 & \(L_2\) & 0 & \(-0.7\) & 1.5 \\
+6 & 2016 & \(L_3\) & 0 & \(-0.7\) & 1.5 \\
+\end{longtable}
+
+\(P=N=3\) and \(R=5.5+3.5+5.5=14.5\), so \(\mathrm{AUC}_{\mathrm{obs}}=(14.5-6)/9=0.944\). At the same time, we know for certain that there is no relationship whatsoever between the examples and the earthquakes. Such an AUC came out because the year 2014 was twice a mainshock year and never a quiet year, and the year 2016 was twice a quiet year and never a mainshock year; the year 2015 was once a mainshock year and once a quiet year.
+
+In each of the three locations the labels can be swapped or left, so the number of possible permutations equals \(2\cdot2\cdot2=8\). By the formula of item 4, the AUC of each of them is as follows:
+
+\Needspace{6\baselineskip}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+In which locations the labels are swapped
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(R^{(j)}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(\mathrm{AUC}_{\mathrm{perm},j}\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+in none & 14.5 & 0.944 \\
+in \(L_1\) & 12.5 & 0.722 \\
+in \(L_2\) & 12.5 & 0.722 \\
+in \(L_3\) & 10.5 & 0.5 \\
+in \(L_1\) and \(L_2\) & 10.5 & 0.5 \\
+in \(L_1\) and \(L_3\) & 8.5 & 0.278 \\
+in \(L_2\) and \(L_3\) & 8.5 & 0.278 \\
+in all three & 6.5 & 0.056 \\
+\end{longtable}
+
+Only the permutation "in none of the locations" reaches the observed AUC: in it the labels remained those observed. The script chooses 1000 permutations out of these eight at random, so the permutation "in none of the locations" comes up on average in 125 of the 1000. Then \(k\)---the number of permutations with an AUC not below the observed one (item 5)---is about 125, and \(p\) about 0.125. This is greater than \(\alpha=0.025\), and there is no false alarm in the example. A false alarm requires that there be at most 24 permutations out of 1000 with an AUC not below the observed one. On the real test block, where there are hundreds of locations, this does happen; how often it happens is shown by the tables of Sections 2.2.5 and 4.1.1.
+
 \section{Glossary}\label{glossary}
 
 \textbf{Classification Accuracy.} The proportion of examples for which the model assigns the correct label at a given threshold. Unlike AUC, this measure depends on the specific threshold selected.
 
 \textbf{AUC (ROC-AUC).} The area under the ROC curve. It can be interpreted as the probability that the model assigns a higher predicted probability to a randomly selected positive example than to a randomly selected negative example, with ties receiving half credit. It measures how well the predicted probabilities distinguish earthquake years from quiet years. It does not measure classification accuracy or probability calibration.
 
-\textbf{Adam.} An optimization algorithm that updates neural network parameters in small steps and adapts the step size for different parameters.
+\textbf{Gradient Boosting.} A model made of many simple decision rules---small trees of questions about the feature values. Each next rule corrects the error left by the previous ones.
+
+\textbf{Logistic Regression.} A model that computes from a weighted sum of the features the probability that the label is 1. The weight of each feature is found in training; the L2 penalty keeps the weights small (Section 3.3.1).
 
 \textbf{Aftershock.} An event assigned by the declustering algorithm to a cluster sequence following an earlier earthquake.
 
@@ -3092,7 +3640,7 @@ The closer \(R_j^2\) is to 1, the more closely the feature resembles a smooth fu
 
 \textbf{Calendar Correction of Features.} Subtracting from each feature the component predicted by the chosen calendar model. The regression coefficients are calculated on the training set and applied to the test set without recalculation.
 
-\textbf{ReLU.} The activation function \(\max(0,u)\) used in the hidden layers of the neural network.
+\textbf{Selection of the Features That Differ in All the Positive and the Negative Examples.} A step of data preparation for logistic regression: only the features remain that differ on the positive and the negative examples more than chance allows (Section 2.3.10).
 
 \textbf{ROC Curve.} The graph of TPR versus FPR as the classification threshold changes. The area under this curve is equal to the AUC.
 
@@ -3114,6 +3662,8 @@ The closer \(R_j^2\) is to 1, the more closely the feature resembles a smooth fu
 
 \textbf{Unique Quiet (Control) Year.} A quiet year \((L,Y')\) that is matched with only one event of location \(L\) in the pairs of a block (Section 2.2.4).
 
-\textbf{No-Signal Check.} A series of simulations of the entire experiment on real pairs and labels, but with the charts permuted at random between the years of a block. Shows how often the procedure accepts \(H_1\) when there is certainly no relationship between the charts and the earthquakes.
+\textbf{No-Signal Check.} A series of simulations of the entire experiment on real pairs and labels, but with the charts permuted at random between the years of a block. Shows how often the experiment accepts \(H_1\) when there is certainly no relationship between the charts and the earthquakes.
+
+\textbf{Planted-Signal Check.} A series of simulations of the entire experiment on data where an astrological configuration of known strength is planted into a share of the charts of the mainshock years. Shows how often the experiment accepts \(H_1\) when a relationship is certainly there (Section 4.3).
 
 \textbf{Cyclic Basis.} A set of sines and cosines with periods specified in advance, used to describe the calendar cycles.

@@ -27,7 +27,7 @@
   <text x="591.7" y="408.0" text-anchor="middle" font-size="12.6" fill="#374151" transform="translate(0.0,1.2)">4</text>
   <line x1="689.0" y1="386.0" x2="689.0" y2="392.0" stroke="#9ca3af" stroke-width="1"/>
   <text x="689.0" y="408.0" text-anchor="middle" font-size="12.6" fill="#374151" transform="translate(0.0,1.2)">6</text>
-  <text x="397.0" y="417.0" text-anchor="middle" font-size="13.8" fill="#374151" transform="translate(0.0,3.5)">z = weighted sum of features</text>
+  <text x="397.0" y="430.0" text-anchor="middle" font-size="13.8" fill="#374151">z = weighted sum of features</text>
   <text x="60" y="236" text-anchor="middle" font-size="12" fill="#374151" transform="rotate(-90 60 236)">P(y = 1)</text>
   <line x1="397.0" y1="386.0" x2="397.0" y2="236.0" stroke="#c2c2c2" stroke-width="1"/>
   <line x1="105.0" y1="236.0" x2="397.0" y2="236.0" stroke="#c2c2c2" stroke-width="1"/>

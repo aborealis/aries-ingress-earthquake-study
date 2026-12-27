@@ -64,7 +64,7 @@ pipenv run python planning/auc_spread.py
 
 ## The protocol
 
-`protocol/protocol.pdf` is the protocol of the experiment, draft 0.3 (not
+`protocol/protocol.pdf` is the protocol of the experiment, draft 0.4 (not
 registered yet). Its sources are beside it: `protocol.tex` is the main file,
 `preamble.tex` the settings, `titlepage.tex` the title page, `body.tex` the
 text, `references.bib` the bibliography, and `figures/` holds every picture as

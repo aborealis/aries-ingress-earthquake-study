@@ -37,12 +37,12 @@
   <text x="612.5" y="408.0" text-anchor="middle" font-size="12.6" fill="#374151" style="white-space: pre;" transform="translate(0.0,1.2)">0.5</text>
   <line x1="770.0" y1="386.0" x2="770.0" y2="392.0" stroke="#9ca3af" stroke-width="1"></line>
   <text x="770.0" y="408.0" text-anchor="middle" font-size="12.6" fill="#374151" style="white-space: pre;" transform="translate(0.0,1.2)">1</text>
-  <text x="612.5" y="417.0" text-anchor="middle" font-size="13.8" fill="#374151" style="white-space: pre;" transform="translate(0.0,3.5)">FPR</text>
+  <text x="612.5" y="430.0" text-anchor="middle" font-size="13.8" fill="#374151" style="white-space: pre;">FPR</text>
   <text x="410.0" y="236.0" text-anchor="middle" font-size="12" fill="#374151" transform="rotate(-90 410.0 236.0)" style="white-space: pre;">TPR</text>
   <text x="185.0" y="408.0" text-anchor="middle" font-size="12.6" fill="#374151" style="white-space: pre;" transform="translate(0.0,1.2)">0</text>
   <text x="287.5" y="408.0" text-anchor="middle" font-size="12.6" fill="#374151" style="white-space: pre;" transform="translate(0.0,1.2)">0.5</text>
   <text x="390.0" y="408.0" text-anchor="middle" font-size="12.6" fill="#374151" style="white-space: pre;" transform="translate(0.0,1.2)">1</text>
-  <text x="287.5" y="427" text-anchor="middle" font-size="13.8" fill="#374151" style="white-space: pre; font-size: 13.8px;">forecast probability P</text>
+  <text x="287.5" y="430" text-anchor="middle" font-size="13.8" fill="#374151" style="white-space: pre; font-size: 13.8px;">forecast probability P</text>
   <text x="287.5" y="80.0" text-anchor="middle" font-size="13.8" fill="#1f2937" style="white-space: pre;">Forecasts of the two groups</text>
   <text x="612" y="75" text-anchor="middle" font-size="13.8" fill="#1f2937" style="white-space: pre; font-size: 13.8px;">ROC curves</text>
   <path d="M 455.00,386.00 L 455.00,86.00 L 770.00,86.00" fill="none" stroke-width="2" style="stroke: rgb(244, 114, 48);"></path>
