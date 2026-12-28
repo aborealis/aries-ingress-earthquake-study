@@ -82,3 +82,6 @@ Each release is archived on Zenodo with a DOI. Version `v0.1` is
 [10.5281/zenodo.25702418](https://doi.org/10.5281/zenodo.25702418); the DOI
 of the latest version is
 [10.5281/zenodo.25586077](https://doi.org/10.5281/zenodo.25586077).
+
+Version 0.5 is also registered on OSF as a preregistration:
+[10.17605/OSF.IO/HYNTV](https://doi.org/10.17605/OSF.IO/HYNTV).
