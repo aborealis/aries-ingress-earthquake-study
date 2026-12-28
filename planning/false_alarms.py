@@ -199,8 +199,8 @@ def permutation_test(
     example as a number from 0 on.
 
     The AUC reached by LEVEL of the permutations is their quantile of the
-    order 1 - LEVEL: LEVEL of the permutations have an AUC this high or
-    higher. The observed AUC must stand above it for the p-value to fall
+    order 1 - LEVEL: about LEVEL of the permutations have an AUC this high
+    or higher. The observed AUC must stand above it for the p-value to fall
     below LEVEL.
     """
     observed = auc(ranks, labels)

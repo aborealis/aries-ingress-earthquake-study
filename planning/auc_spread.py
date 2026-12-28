@@ -10,7 +10,9 @@ value with this error. Two quantities follow:
   chance alone exceeds in 2.5 % of the experiments when there is no
   relationship;
 - for a true AUC, the share of the experiments in which the measured AUC
-  exceeds the threshold 0.55, that is the power of one experiment.
+  exceeds the threshold 0.55: the power of one experiment. The full decision
+  rule asks also for p < 0.025, which adds nothing while the permutation test
+  rejects from an AUC below the threshold (article 5.2.1).
 
 The script prints both for the number of pairs expected in the test block
 (EXPECTED_PAIRS: about 1,000 by the rule of chains, article 2.2.7) and for
