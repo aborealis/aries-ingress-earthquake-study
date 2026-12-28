@@ -26,5 +26,5 @@ abstract: >-
   earthquakes, with the companion code written so far: the cleaning of
   the earthquake catalogue and the planning estimates of the pairing (what
   the test block holds, and how the permutation test behaves when the
-  pairs are not balanced by years). The protocol is a draft and is not
-  registered yet; the experiment has not been run.
+  pairs are not balanced by years). The protocol is registered; the
+  experiment has not been run.

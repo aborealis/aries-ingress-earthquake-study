@@ -220,7 +220,9 @@ Two additional symbols will appear throughout the text:
 \item
   We then fix the selected hyperparameter values and retrain both models on the full training data block covering 1960--2012.
 \item
-  Before proceeding to the final evaluation, we check the experiment itself twice on the data for the years 1960--2012. First, we make sure that it does not find a relationship where there is certainly none: we run the entire experiment many times on data without signal and count how often it accepts \(H_1\) (Section 4.2). Then we make sure that it finds a relationship where we have planted one: we run the entire experiment many times on data with a signal of known strength and count how often it accepts \(H_1\) (Section 4.3). This is needed in order to know in advance how to read the outcome of the main experiment. If the experiment does not invent a relationship where there is none, a positive result is not explained by the design of the experiment itself. If the experiment finds the planted signal in almost every simulation, a negative result means that there is no relationship of this strength or stronger in the data. The second check also tests the code: a signal that we planted ourselves can be lost only because of an error in the code or in the design of the experiment.
+  Before proceeding to the final evaluation, we check the experiment itself twice on the data for the years 1960--2012. First, we make sure that it does not find a relationship where there is certainly none: we run the entire experiment many times on data without signal and count how often it accepts \(H_1\) (Section 4.2). Then we make sure that it finds a relationship where we have planted one: we run the entire experiment many times on data with a signal of known strength and count how often it accepts \(H_1\) (Section 4.3).
+
+  These checks tell us in advance how to interpret the outcome of the main experiment. If the experiment does not invent a relationship where there is none, a positive result is not explained by the design of the experiment itself. If it finds the planted signal in almost every simulation, it is capable of detecting a relationship of the same type. A negative result in the main experiment means that a relationship of this type was not detected. The second check also tests the code: a signal that we planted ourselves can be lost only because of an error in the code or in the design of the experiment.
 \item
   After that, we conduct the experiment itself exactly once: we measure the models\textquotesingle{} predictive performance (that is, their AUC) on the test set. We then perform statistical calculations to assess:
 
@@ -267,9 +269,9 @@ After filtering by magnitude, four categories of records are removed from the ca
 \item
   \textbf{Earthquakes with epicentres deeper than 300 km.} These are excluded because they have a different spatial and tectonic structure.
 \item
-  \textbf{Records with incomplete data.} Events are excluded if their geographical coordinates, exact time, or magnitude are missing.
+  \textbf{Records with incomplete data.} Events are excluded if their geographical coordinates, exact time, magnitude, or depth are missing.
 \item
-  \textbf{Duplicates.} If two records refer to events whose epicentres are less than 10 km apart and whose occurrence times differ by less than one day, they are treated as potential duplicates. Only one record from such a group is retained: the one with the highest magnitude; if the magnitudes are equal, the chronologically earlier record is retained, followed by the record with the smallest \texttt{event\_id} in the event of a further tie. This rule is applied to the entire catalogue before it is divided into data blocks, and the number of removed records is retained in the report.
+  \textbf{Duplicates.} If two records refer to events whose epicentres are less than 10 km apart and whose occurrence times differ by less than one day, they are treated as potential duplicates. Records linked directly or through intermediate records form a single group. Only one record from such a group is retained: the one with the highest magnitude; if the magnitudes are equal, the chronologically earlier record is retained, followed by the record with the smallest \texttt{event\_id} in the event of a further tie. This rule is applied to the entire catalogue before it is divided into data blocks, and the number of removed records is retained in the report.
 \item
   \textbf{Events outside the 55° latitude limit.} In this experiment, we assume that the Aries ingress chart does not change within a single geographical location \(L\), a small area of the Earth\textquotesingle s surface measuring 2° × 2°. In other words, if two earthquakes occur in the same area during one astronomical year, we treat them as a single event: the presence of an earthquake \((y=1)\) in that year. However, this rule no longer holds at high latitudes. In Aries ingress charts calculated for two nearby epicentres within the same geographical location, the Ascendants within the area \(L\) can differ by up to about 7° when only the latitude changes and by up to about 12° across the whole cell within the 55--60° latitude band. At extreme latitudes above approximately 66°, the Ascendant can even change abruptly by approximately 180° (a flip). This means that important components of the astrological data---house rulers and planetary aspects to house cusps---are no longer stable within a single location. Therefore, earthquakes at absolute latitudes of \(\geq 55^{\circ}\) are excluded from the training, validation, and test data.
 \end{enumerate}
@@ -374,14 +376,14 @@ The fitted mixture yields two weighted distributions, but a single threshold is 
 \pi_1 f_1(\eta_c)=\pi_2 f_2(\eta_c).
 \]
 
-To the left of this point, the clustered component predominates; to the right, the background component predominates. Events with \(\eta<\eta_c\) are classified as aftershocks, while events with \(\eta\geq\eta_c\) are classified as background events. This rule is specified by the present protocol and is not changed after the results have been examined.
+If the weighted densities cross more than once, the threshold is the crossing that lies between the two peaks. To the left of this point, the clustered component predominates; to the right, the background component predominates. Events with \(\eta<\eta_c\) are classified as aftershocks, while events with \(\eta\geq\eta_c\) are classified as background events. If the mixture does not form two clusters or gives no crossing between them, the threshold is not determined: no event is classified as an aftershock, and the report says so (Section 6.1). This rule is specified by the present protocol and is not changed after the results have been examined.
 
 The first event in a data block has no preceding event, so its \(\eta\) value is undefined. Such an event is always labelled as a mainshock: it cannot be an aftershock if there is no preceding event.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-01.pdf}
-\caption{\emph{Commentary on the figure: The horizontal axis shows log₁₀η (with values displayed as powers of ten: 10⁻², 10⁰, 10², etc.). The vertical axis shows the density \(f(\eta)\): the proportion of events with a given value of η. Each event is matched to its nearest predecessor, so the distribution is constructed from one η value per event. The two peaks represent the two clusters: \(f_1(\eta)\) corresponds to small η values (aftershocks), while \(f_2(\eta)\) corresponds to large η values (main events). The threshold \(\eta_c\) is the trough between the two peaks, where the weighted component densities are equal. Events to its left are classified as aftershocks, and those to its right as mainshocks.}}
+\caption{\emph{Commentary on the figure: The horizontal axis shows log₁₀η (with values displayed as powers of ten: 10⁻², 10⁰, 10², etc.). The vertical axis shows the density \(f(\eta)\): the proportion of events with a given value of η. Each event is matched to its nearest predecessor, so the distribution is constructed from one η value per event. The two peaks represent the two clusters: \(f_1(\eta)\) corresponds to small η values (aftershocks), while \(f_2(\eta)\) corresponds to large η values (main events). The threshold \(\eta_c\) is the point between the two peaks where the weighted component densities are equal. Events to its left are classified as aftershocks, and those to its right as mainshocks.}}
 \end{figure}
 
 \paragraph{Which Data Are Used for Declustering}\label{which-data-are-used-for-declustering}
@@ -617,7 +619,7 @@ The pairs are composed anew at each stage:
   After the hyperparameters have been fixed, the pairs are composed anew: for the data of the full training block, and then for the data of the test block.
 \end{enumerate}
 
-How exactly the pairs of one block are composed is told in the following sections.
+The following sections explain exactly how the pairs within each block are composed.
 
 \subsubsection{2.2.5. Imbalance of Pairs by Year}\label{imbalance-of-pairs-by-year}
 
@@ -713,7 +715,7 @@ If for every event of cell \(L\) the quiet year is chosen at random from the set
 
 The pairs are composed not one event at a time, but in small groups, which we call \emph{chains}: this is how the balance by years is kept (Section 2.2.5).
 
-A \emph{chain} is several events \textbf{from different geographical cells} that take quiet years from one another in a circle: the first event takes as its quiet year the year of the second event, the second one the year of the third, and so on, and the last event takes the year of the first.
+A \emph{chain} consists of several events that take quiet years from one another in a circle: the first event takes as its quiet year the year of the second event, the second one the year of the third, and so on, and the last event takes the year of the first.
 
 A chain of two events is an exchange of years:
 
@@ -746,26 +748,26 @@ B & 2016 & 2017 \\
 C & 2017 & 2015 \\
 \end{longtable}
 
-Neighbouring events of a chain \textbf{always belong to different locations}: the year of the second event in cell \(L_B\) was quiet for the first one in cell \(L_A\). A chain does not remove the competition for one and the same quiet year within one location. It only restores the balance of negative and positive events by years for the whole surface.
+Neighbouring events of a chain \textbf{always belong to different locations}: the year of the second event in cell \(L_B\) was quiet for the first one in cell \(L_A\). The same cell may occur again at a non-adjacent position in the chain. A chain does not remove the competition for one and the same quiet year within one location. It only restores the balance of negative and positive events by years for the whole surface.
 
 A chain has two properties, for the sake of which the pairs are composed in exactly this way.
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Balance by years.} Within a chain, every year stands in the "Quiet year" column as many times as in the "Mainshock year" column. Therefore, over all the chains together, every year of the block serves as a quiet year exactly as many times as it was a mainshock year (at different locations). This removes the danger described above: even if a model that cannot make forecasts, by pure chance, starts to prefer year \(A\) as more likely for earthquakes in all locations, its AUC remains equal to 0.5---an imbalance in the number of examples by year in the matching of pairs cannot cause false positive results of the experiment.
+  \textbf{Balance by years.} Within a chain, every year stands in the "Quiet year" column as many times as in the "Mainshock year" column. Therefore, over all the chains together, every year of the block serves as a quiet year exactly as many times as it was a mainshock year (at different locations). This removes the danger described above: even if a model with no real predictive ability happens, purely by chance, to treat year \(A\) as more likely for earthquakes than the other years in every location, its AUC remains equal to 0.5---an imbalance in the number of examples by year in the matching of pairs cannot cause false positive results of the experiment.
 \item
   \textbf{Pairs are counted by events.} Every event of a chain together with its quiet year forms a pair---one positive and one negative example. A chain of two events gives two pairs, of three---three.
 \end{itemize}
 
 \subsubsection{2.2.7. The Rule for Composing Pairs}\label{the-rule-for-composing-pairs}
 
-The composing of the pairs remains random, but reproducible.
+The pairing process remains random but reproducible.
 
 \begin{itemize}
 \tightlist
 \item
-  Randomness is required by the protocol, so that there is no system in the composing of pairs of positive and negative examples; otherwise the quiet years would turn out systematically earlier or later than the years of the mainshocks, and the model could mistake the flow of time for an astrological relationship.
+  Randomness prevents systematic bias in the pairing of positive and negative examples; otherwise the quiet years would turn out systematically earlier or later than the years of the mainshocks, and the model could mistake the flow of time for an astrological relationship.
 \item
   Reproducibility is needed so that a repeated calculation on the same data gives the same pairs.
 \end{itemize}
@@ -780,7 +782,7 @@ For this, every event has its random data in advance, which can be reproduced:
   the \emph{sequence of candidate quiet years} for each event---the years of the set \(S(L,Y)\), written out in a random order.
 \end{itemize}
 
-We show the rule on an example. Let there be four events in different locations, each with two candidate quiet years:
+We illustrate the rule with an example. Let there be four events in different locations, each with two candidate quiet years:
 
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}llll@{}}
@@ -801,13 +803,13 @@ The pairs in each data block are composed as follows:
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \item
-  One chain includes several events from different locations that share quiet years with one another. The events enter the chain in the order of their queue numbers, from the smallest to the largest.
+  One chain includes several events that share quiet years with one another. The events enter the chain in the order of their queue numbers, from the smallest to the largest.
 
-  \textbf{On the example.} The first to enter the chain of events is B---it has the smallest number.
+  \textbf{In the example.} The first to enter the chain of events is B---it has the smallest number.
 \item
   The event that started the chain is matched with the first free year of its sequence of candidates. A free year is one that no event of that location has yet been matched with. For the time being this pair is provisional: if the chain does not come together, the pair falls apart. If there is no free year left in the sequence of candidates of the event, the event is excluded from the sample.
 
-  \textbf{On the example.} Event B is matched with the year 2015 in location \(L_B\) as the quiet one---it is the first year in the sequence belonging to event B.
+  \textbf{In the example.} Event B is matched with the year 2015 in location \(L_B\) as the quiet one---it is the first year in the sequence belonging to event B.
 \item
   Next, in each chain we consider the events that are still unpaired, whose mainshock year equals the quiet year just taken, and that have at least one free year in the sequence of candidates (in our example the event of 2015 without a pair is only A). Three cases are possible here:
 
@@ -823,10 +825,10 @@ The pairs in each data block are composed as follows:
 \item
   Thus one chain grows until it closes or dissolves. After that the next one begins: steps 1--3 are repeated while there remain events without a pair that have a free year.
 
-  \textbf{On the example.} After the chain of events A and B has been composed, at the next iteration at step 1, in the order of the queue, event D opens a new chain. At step 2 event D is matched with the quiet year 2016. At step 3 the only unpaired event of 2016 is C (event B is already in a pair by that moment). Event C can be matched with the year the chain started with, 2017, and is matched with it. The chain has closed and the pairs are composed: event D is matched with the year of event C, and event C with the year of event D. No events without a pair remain in the table; the rule stops.
+  \textbf{In the example.} After the chain of events A and B has been composed, at the next iteration at step 1, in the order of the queue, event D opens a new chain. At step 2 event D is matched with the quiet year 2016. At step 3 the only unpaired event of 2016 is C (event B is already in a pair by that moment). Event C can be matched with the year the chain started with, 2017, and is matched with it. The chain has closed and the pairs are composed: event D is matched with the year of event C, and event C with the year of event D. No events without a pair remain in the table; the rule stops.
 \end{enumerate}
 
-You see that in the example all four events turned out paired. On the one hand, every event in cell \(L\) received its control example at random from the set \(S(L, Y)\). On the other hand, the count by years is even: 2015 is the mainshock year for A and the quiet year for B; 2016 is the mainshock year for B and C, the quiet year for A and D; 2017 is the mainshock year for D and the quiet year for C. Every year has as many positive examples as negative ones---exactly what we were after.
+In this example, all four events are paired. On the one hand, every event in cell \(L\) received its control example at random from the set \(S(L, Y)\). On the other hand, the count by years is even: 2015 is the mainshock year for A and the quiet year for B; 2016 is the mainshock year for B and C, the quiet year for A and D; 2017 is the mainshock year for D and the quiet year for C. Every year has as many positive examples as negative ones---exactly what we were after.
 
 \textbf{An example of how a chain dissolves.} Let, in the same example, the same candidates of event D fall into another random sequence: first comes the year 2015, then 2016. The first chain is composed in the same way: events A and B form the first closed chain. At the next iteration event D opens a new chain, but now at step 2 event D is matched with the year 2015. But by that moment no unpaired events of 2015 remain: event A is already in a pair and is not considered. The third case of point 3 comes into play: the chain dissolves, the pair of D with 2015 falls apart, D is excluded. The next iteration makes event C the beginning of a new chain: at step 2 event C is matched with the year 2017---the first year in its sequence. But no unpaired events of 2017 remain either: event D is already excluded. The chain dissolves, event C is also excluded. Two pairs of examples remain: A and B.
 
@@ -887,7 +889,7 @@ queue_number = rng.random()                  # the queue number of the event
 order = list(rng.permutation(candidates))    # the order of the candidates S(L, Y)
 \end{Verbatim}
 
-Here \texttt{candidates} are the years of the set \(S(L,Y)\), listed in ascending order. The composing of the pairs itself from the random data is no longer random: it is determined unambiguously by the rules of Section 2.2.7.
+Here \texttt{candidates} are the years of the set \(S(L,Y)\), listed in ascending order. Once these random data have been generated, the pairing itself is deterministic and follows the rules of Section 2.2.7.
 
 The expected number of pairs (Section 2.2.7) was estimated by repeating the same rule. In the run number \(r\), \texttt{SEED\_NEG\ +\ r} is taken instead of \texttt{SEED\_NEG}, so that all the events have other queue numbers and other orders of candidates. In the experiment itself one calculation with \texttt{SEED\_NEG} takes place.
 
@@ -923,7 +925,7 @@ We denote the set of the seven traditional planets by \(P\) = \{Sun, Moon, Mercu
 
 The circular distance \(\operatorname{ang}(x,y)\in[0,180^\circ]\) is always the smallest angular distance between two points on a circle.
 
-For a planet \(p\), its ecliptic longitude is denoted by \(\lambda_p\). House \(h\) is represented by the arc \(H_h\), extending from cusp \(C_h\) to the cusp of the next house, \(C_{h+1}\), in zodiacal order. For \(h=12\), the first house is considered the next house. The width of this arc is \(w_h=\operatorname{ang}\big((C_{h+1}-C_h)\bmod 360^\circ\big)\).
+For a planet \(p\), its ecliptic longitude is denoted by \(\lambda_p\). House \(h\) is represented by the arc \(H_h\), extending from cusp \(C_h\) to the cusp of the next house, \(C_{h+1}\), in zodiacal order. For \(h=12\), the first house is considered the next house. The width of this arc is \(w_h=(C_{h+1}-C_h)\bmod 360^\circ\).
 
 We will also use the following notation when evaluating a planet\textquotesingle s celestial state:
 
@@ -1282,6 +1284,14 @@ The coefficient 0.25 is fixed by the protocol and indicates the relatively weak 
 The correction term \(A_h(q,s)\) accounts for planets located in the intercepted sign \(s\) within house \(h\). \(A_h(q,s)\) is the number of planets \(q\ne p\) in the intersection of the house and the sign: it is 0 if the intercepted sign contains no planets, and can be as high as 6 if all six other planets are located there. Thus, if planet \(p\), as the ruler of the intercepted sign, also becomes the dispositor of a planet \(q_h\) inside that sign, its connection with the house is strengthened by 30\% for each planet in the intercepted sign.
 
 The coefficient 0.3 in the formula is not arbitrary. The quantity \(0.3A_h(q,s)\) is additive. If, for example, 6 planets are located in an intercepted sign within the house, this correction must be added for each of the 6 planets. Thus, at the maximum \(r^\text{incl}_h= 0.25\cdot 1\cdot(1 + 0.3\cdot 6)=0.7\). In other words, a planet that is the dispositor of a stellium in an intercepted sign has a connection with the house equivalent in strength to that of a ruler by exaltation.
+
+\textbf{Two intercepted signs with the same ruler.} A house may contain two intercepted signs at once. If both are ruled by domicile by the same planet, they are regarded as a single intercepted sign 60° wide. The same formula applies to it, but the fraction of the intercepted sign is now measured from 60°:
+
+\[
+f_{h}(s)=\frac{\operatorname{length}(H_h\cap s)}{60^\circ}.
+\]
+
+Here, \(s\) is the union of the two signs, and \(A_h(q,s)\) is the number of planets \(q\ne p\) in the intersection of the house with both signs. If both signs lie wholly inside the house, \(f_{h}(s) = 1\). The ruler enters \(R_{h}(p)\) (defined below) with a single component \(r^\text{incl}_h(p)\), not two: the contributions of the signs are neither added together nor reduced to the larger one. Only one such pair is possible---Capricorn and Aquarius, both ruled by Saturn: every other planet rules two signs that are not adjacent to each other and therefore cannot fall within the same house together. Two intercepted signs with different rulers remain two separate signs 30° wide. If, however, one of the two signs is the sign on the cusp of the house, there is no union: the cusp sign gives a connection through rulership of the house (see above), and the other sign remains an ordinary intercepted sign 30° wide.
 
 \paragraph{Combining the Kinds of Connection}\label{combining-the-kinds-of-connection}
 
@@ -1715,7 +1725,7 @@ All computations are performed in Python. Event tables and pairs of examples are
 
 \subsubsection{3.3.1. Logistic Regression}\label{logistic-regression}
 
-For logistic regression, we use a single hyperparameter to be tuned: the regularization coefficient, \(\alpha\). It determines how closely the model is allowed to fit the training data.
+We use the \texttt{sklearn.linear\_model.LogisticRegression} class from scikit-learn 1.10.0 with L2 regularization (\texttt{l1\_ratio=0}). The only hyperparameter to be tuned is the regularization coefficient, \(\alpha\). It determines how closely the model is allowed to fit the training data.
 
 The training data may, purely by chance, contain a statistical outlier among the features---one that is not characteristic of ingress charts in other years. If the model fits such outliers too closely, it may begin to perform poorly when predicting earthquakes in the validation data while performing very well on the training data. This situation is known as \emph{overfitting}.
 
@@ -1988,7 +1998,7 @@ Permuting labels in entire L-groups does not, by itself, guarantee equal probabi
 
 The norm for the permutation test is to err in no more than 2.5\% of cases: this is the level of statistical significance with the Bonferroni correction (Section 5.1). If, because of the lost balance, the reconstructed random distribution of AUC under \(H_0\) turns out narrower than the spread of the AUC on real data without a signal, the permutation test will err more often than the norm, and it cannot be trusted. If the reconstructed random distribution of AUC under \(H_0\) turns out wider than the real one, the permutation test errs less often than the norm: it is even stricter than necessary, and it can be trusted.
 
-Let us check numerically what happens to the artificially reconstructed distribution of AUC under \(H_0\). We imitate a situation in which the model cannot forecast but, for some reason, singles out year \(A\) as more likely for earthquakes---and distinguishes it without error: every example of this year receives a higher forecast than any example of the other years. We count how often the permutation test errs in such a situation. In each simulation, the pairs of examples are composed in chains by the rule of Section 2.2.7, and the permutation test is carried out by locations, as described above.
+Let us check numerically what happens to the artificially reconstructed distribution of AUC under \(H_0\). We imitate a situation in which the model cannot forecast but, for some reason, singles out year \(A\) as more likely for earthquakes---and distinguishes it without error: every example of this year receives a higher forecast than any example of the other years. In the calculation, each forecast combines a random value shared by all examples of that year with a random value specific to the example; every year has a common value of its own, and year \(A\) is not chosen in advance: the year that comes out above the rest is the one that drew a high value. The share of the year-level component varies from row to row; at 100\%, the forecast depends only on the year. We count how often the permutation test errs in such a situation. In each simulation, the pairs of examples are composed in chains by the rule of Section 2.2.7, and the permutation test is carried out by locations, as described above.
 
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
@@ -2014,7 +2024,7 @@ False alarms of the permutation test
 100\% & 0.0\% \\
 \end{longtable}
 
-With a small common part of the forecast, the permutation test errs within the norm. With a large one, less often than the norm. And at 100\%, when the model distinguishes year \(A\) without error, the permutation test did not err in a single simulation. This means that the reconstructed random distribution of AUC under \(H_0\) is even wider than the spread of the AUC on real data without a signal, and the permutation test errs no more often than the norm. The excessive strictness of the permutation test does not change the conclusions of the experiment.
+With a small common part of the forecast, the permutation test errs within the norm; with a large one, it errs less often. And at 100\%, when the model distinguishes year \(A\) without error, the permutation test did not err in a single simulation. Thus, in these simulations the reconstructed random distribution of AUC under \(H_0\) is wider than the spread of AUC on real data without a signal. This is a result for the given data structure and simulation setup, not a guarantee for every dataset without a signal. The excessive strictness of the permutation test does not change the conclusions of the experiment as long as the test already rejects at an AUC below the threshold of 0.55: then every result with an AUC above the threshold passes the test as well. In the simulations of the table above, the test rejects, on average, from an AUC of 0.525--0.527. If the test came to reject only from an AUC above the threshold, the second condition would begin to cut out true signals as well, and the power would fall.
 
 The table above was obtained by a calculation on the structure of the test block before declustering, with 4000 simulations per row; it is an estimate of the order of magnitude, not exact values. The code of this calculation is in the repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} (the calculation is made by the script \texttt{false\_alarms.py}).
 
@@ -2022,9 +2032,13 @@ The table above was obtained by a calculation on the structure of the test block
 
 An AUC estimate calculated from a finite sample fluctuates randomly around its true value. One split of the test data produces one estimate, while another split produces a slightly different one. For example, if the true AUC is 0.58, an individual estimate will still deviate randomly from that exact value. It might turn out to be 0.6 or 0.54. The smaller the variation between successive AUC estimates calculated from new test data, the greater our confidence that the particular AUC obtained in the experiment is close to the true value.
 
-To estimate the extent of this variation, we repeatedly resample the test data with replacement. However, we resample entire L-groups rather than individual pairs (see the note on geographic confounding in Section 4.1.1). Suppose the test set contains \(G\) L-groups. Each bootstrap resample again contains \(G\) groups, but some groups may be selected more than once, while others may not be selected at all (the group indices are drawn randomly with replacement, for example \(k = 2, 15, 15, 84, 2, 15, 207, \ldots\)). All pairs belonging to a selected group are included together with that group. For each such resample, we recalculate AUC. This produces a distribution of AUC estimates. Although this distribution is centered around the observed AUC, its width indicates how much the estimate could vary if we repeated the experiment many times, each time using new test data. A narrow distribution means that the observed AUC is likely to be close to the unknown true value. A wide distribution indicates lower confidence in the measured value: it may be considerably different from the true value. Resampling entire L-groups ensures that the resulting confidence interval has an appropriate width \citep{field2007,kunsch1989}.
+To estimate the extent of this variation, we repeatedly resample the test data with replacement. However, we resample entire L-groups rather than individual pairs (see the note on geographic confounding in Section 4.1.1). Suppose the test set contains \(G\) L-groups. Each bootstrap resample again contains \(G\) groups, but some groups may be selected more than once, while others may not be selected at all (the group indices are drawn randomly with replacement, for example \(k = 2, 15, 15, 84, 2, 15, 207, \ldots\)). All pairs belonging to a selected group are included together with that group. For each such resample, we recalculate AUC. This produces a distribution of AUC estimates. Although this distribution is centered around the observed AUC, its width indicates how much the estimate could vary if we repeated the experiment many times, each time using new test data. A narrow distribution means that the observed AUC is likely to be close to the unknown true value. A wide distribution indicates lower confidence in the measured value: it may be considerably different from the true value.
+
+Resampling entire L-groups accounts for dependence between pairs from the same location \citep{field2007,kunsch1989}.
 
 The 95\% confidence interval is constructed from the 2.5th and 97.5th percentiles of this distribution.
+
+Resampling entire L-groups does not account for dependence between neighbouring locations (Section 4.1.1), so the same interval is constructed once more by resampling entire regions. A region is a 10°×10° square of the same grid, that is, 25 cells; the regions are counted from the point (0°, 0°) in steps of 10°. Together with a region, all the pairs of all its locations enter the resample, and the interval is constructed from the 2.5th and 97.5th percentiles in the same way as above. The decision rule (Section 5) uses the one of the two intervals whose upper bound is higher; both intervals are given in the report (Section 6.3). Both describe variation conditional on the fitted model and the composed pairs and do not account for dependence between examples of the same year or between different regions; the remaining limitations are listed in Section 7.3.
 
 \begin{figure}[H]
 \centering
@@ -2048,9 +2062,9 @@ The protocol fixes the following parameters for the block bootstrap:
 
 The permutation test starts from the assumption of exchangeability (Section 4.1.1), and this assumption cannot be verified from the test data. The composition of the pairs protects the test against one known violation, the imbalance in the use of a year as an active or a quiet example in pairs: every year is used as a quiet year as many times as it is used as a mainshock year (Section 2.2.5). How robust the test is to the structure of real pairs and real charts is unknown in advance. Therefore, before the final evaluation, we measure it directly: we run the entire experiment many times on data that certainly contain no astrological relationship and count how often the experiment accepts the hypothesis \(H_1\); we call such cases \emph{spurious signals}, those caused by the very structure of the data.
 
-As an additional benefit of this check, we obtain working code that can be used for the final test.
+The check also allows us to prepare working code for the final test.
 
-\textbf{How the spurious astrological signal is removed.} We run a simulation of the experiment on random data. To avoid data leakage, we exclude the test block from the simulation and keep only the data for 1960--2012.
+\textbf{How the simulation is organized.} We run it on data in which there is no relationship between the charts and the mainshock years. To avoid data leakage, we exclude the test block from the simulation and keep only the data for 1960--2012.
 
 We then divide these data into blocks that play, in the simulation, the same roles as in the real experiment:
 
@@ -2080,7 +2094,7 @@ Evaluation block & 2005--2012 & Evaluated in the same way as the test block in t
 
 Next, in each block thus obtained we shuffle the years at random. For example, let the block contain the years \(y_1,\ldots,y_m\). We take a random permutation \(\pi\) of these years: every year of the block occurs in it exactly once, so one and the same chart cannot fall to two years. The permutation is drawn without replacement; it is one and the same for the whole block and is applied in all its locations: for each location \(L\), the chart of year \(y\) is replaced by the chart of year \(\pi(y)\) at the same location. The positive example \((L,Y,y=1)\) then receives the features of the chart of year \(\pi(Y)\), and its negative pair \((L,Y',y=0)\) the features of the chart of year \(\pi(Y')\): the same permutation \(\pi\) is applied to the quiet year, and since \(Y\ne Y'\), the two charts of the pair remain different.
 
-All the charts are real, and each chart of the block is used exactly once. But now the mainshock year is certainly unrelated to the ingress chart: which chart fell to the year of the earthquake is determined by a random permutation. There is no longer any connection between the features and the labels. What remains is the very thing that can make the test err: the pairs are composed on the real events by the rule of Section 2.2.7, with the real dependence between neighbouring locations.
+All the charts are real, and each chart of the block is used exactly once. But now the mainshock year is certainly unrelated to the ingress chart: the chart assigned to the year of the earthquake is determined by a random permutation. There is no longer any connection between the features and the labels. What remains is the very thing that can make the test err: the pairs are composed on the real events by the rule of Section 2.2.7, with the real dependence between neighbouring locations. However, the random permutation does not preserve the original order of the years. The check therefore does not cover artifacts that exist only when the years follow one another, such as features that depend on the combination of a region and the passage of time.
 
 \textbf{Why the labels cannot simply be shuffled.} If, instead, we flipped the labels at random within the pairs, we would simply reproduce the distribution of the AUC under \(H_0\) (Section 4.1.1). A test on such a distribution would fire in 2.5\% of the simulations by construction alone.
 
@@ -2102,9 +2116,9 @@ All the charts are real, and each chart of the block is used exactly once. But n
 
 The first two quantities show how often the permutation test itself errs because of the structure of the data; the third, how often the decision rule of the experiment as a whole errs.
 
-\textbf{Pass rule.} The condition \(p<0.025\) means that, on random data without any astrological relationship, the permutation test fires on average in 25 simulations out of 1000 for each model. This corresponds to pure chance. With the Bonferroni correction, we consider that the structure of the data does not affect the result of the experiment if the number of false alarms for each model is at most 37 out of 1000, both in the upper tail (\(p<0.025\)) and in the lower tail (\(p_{low}<0.025\)). The boundary is calculated in advance: with a true proportion of 2.5\%, the probability of obtaining 38 or more alarms does not exceed 1\%.
+\textbf{Pass rule.} The condition \(p<0.025\) means that, on random data without any astrological relationship, the permutation test fires on average in 25 simulations out of 1000 for each model. This corresponds to pure chance. With the Bonferroni correction, the check passes if the number of false alarms for each model is at most 37 out of 1000, both in the upper tail (\(p<0.025\)) and in the lower tail (\(p_{low}<0.025\)). This means that no substantial excess of false alarms has been detected; it does not prove that the structure of the data has no effect at all. The boundary is calculated in advance: with a true proportion of 2.5\%, the probability of obtaining 38 or more alarms does not exceed 1\%.
 
-If this check is not passed, then even on random data, and even with the pairs balanced by year (Section 2.2.5), the experiment detects an astrological relationship more often than stated. This points to an error, either in the code or in the design of the experiment.
+If this check fails, the experiment detects an astrological relationship more often than stated even when there is no relationship between the charts and the mainshock years and the pairs are balanced by year (Section 2.2.5). This points to an error, either in the code or in the design of the experiment.
 
 In this case the cause of the error is sought before the final evaluation. The correction is made to the protocol, and the new version of the protocol is registered: it is published as a separate release of the git repository \url{https://github.com/aborealis/aries-ingress-earthquake-study} and archived on Zenodo, where it receives its own DOI and date; the record of the protocol on Zenodo, which unites all versions, is at \url{https://doi.org/10.5281/zenodo.25586077}. The previous version is kept. The archive copy on Zenodo serves as a protection against rewriting the git repository and as a log of the protocol\textquotesingle s history, which is kept by an archive independent of the author (Zenodo is maintained by CERN and OpenAIRE). The releases of the repository can be changed or deleted, whereas the author cannot on their own change or delete the files of a published record. The record on Zenodo therefore shows which versions of the protocol existed and when. The check is then repeated. Repeating the check without changing the design of the experiment is not allowed: in that way, even a faulty design can pass the check by chance upon repeated repetition.
 
@@ -2114,33 +2128,37 @@ In this case the cause of the error is sought before the final evaluation. The c
 
 \subsection{4.3. Planted-Signal Check}\label{planted-signal-check}
 
-The no-signal check (Section 4.2) shows that the experiment does not declare a relationship found where there is certainly none. It does not show whether it finds a relationship where there is one. This is shown by the second check. Into its data we plant an astrological signal of known strength and count how often the experiment finds it.
+The no-signal check (Section 4.2) shows that the experiment does not declare a relationship found where there is certainly none. However, it does not show whether the experiment detects a relationship when one is present. The second check answers that question: we plant an astrological signal of known strength into the data and count how often the experiment finds it.
 
-\textbf{Why it is needed.} This check shows what a negative result is worth. If the experiment finds the planted signal in almost every simulation, a negative result of the main experiment means that there is no relationship of the strength we have set or stronger in the data. If the planted signal is found in only half of the simulations, a negative result says almost nothing about the absence of an astrological relationship.
+\textbf{Why it is needed.} This check shows what a negative result is worth. If the experiment finds the planted signal in almost every simulation, it is capable of detecting a relationship of the same type. A negative result in the main experiment means that a relationship of this type was not detected. If the planted signal is found in only half of the simulations, a negative result says almost nothing about the absence of an astrological relationship.
 
-Besides, this check also tests the code: a signal that we planted ourselves can be lost only because of an error in the code or in the design of the experiment itself.
+This check also tests the code: a signal that we planted ourselves can be lost only because of an error in the code or in the design of the experiment itself.
 
-\textbf{What data we use.} We take the same as in the no-signal check: the years 1960--2012, divided into the same blocks (the table in Section 4.2), with the charts permuted between the years of the block. In these data there is no real relationship between the charts and the mainshock years.
+\textbf{What data we use.} We use the same data as in the no-signal check: the years 1960--2012, divided into the same blocks (the table in Section 4.2), with the charts permuted between the years of the block. In these data there is no real relationship between the charts and the mainshock years.
 
-\textbf{What signal we plant.} We plant a test astrological configuration: a destructive Mercury stands in the 1st house and throws an aspect on the cusp of the 4th house; a destructive Mars stands in the 4th house and throws an aspect on the cusp of the 1st house; Mercury and Mars are connected with each other by an aspect. A planet is destructive in its detriment or in its fall (Section 2.3.4).
+\textbf{What signal we plant.} We plant a test astrological configuration: a destructive Mercury stands in the 1st house and casts an aspect to the cusp of the 4th house; a destructive Mars stands in the 4th house and casts an aspect to the cusp of the 1st house; Mercury and Mars also form an aspect with each other. A planet is destructive in its detriment or in its fall (Section 2.3.4).
 
 In a chart of the spring equinox such a configuration is possible only in this order of the houses. At the equinox, Mercury stands no farther than 28° from the Sun and can be destructive only in Pisces. If such a Mercury stands in the 4th house, then Mars in the 1st house turns out to be in Scorpio, Sagittarius, or Capricorn, where it is not destructive.
 
-\textbf{How the configuration is planted into a chart.} In each simulation, 20\% of the charts of the mainshock years are chosen at random. In these charts the position of Mercury, the position of Mars, and the ascendant are replaced by the following:
+\textbf{How the configuration is planted into a chart.} In each block and each simulation, exactly 20\% of the charts of the mainshock years are chosen at random, with the number of charts rounded to the nearest whole number and halves rounded up. In these charts the position of Mercury, the position of Mars, and the ascendant are replaced by the following (the houses of the changed chart are equal, 30° each, starting from the new ascendant):
 
 \begin{itemize}
 \tightlist
 \item
-  the ascendant: from 324.6° to 325.8° of the ecliptic, the last degrees of Aquarius;
+  the ascendant: from 324.6° to 325.8° of the ecliptic, in late Aquarius;
 \item
-  Mercury: 7.0°--7.9° behind the ascendant, in the first degrees of Pisces;
+  Mercury: 7.4°--7.9° after the ascendant in zodiacal order, in the first degrees of Pisces;
 \item
-  Mars: 2°--4° behind the cusp of the 4th house, at the end of Taurus, the place of its detriment.
+  Mars: 2°--4° before the cusp of the 4th house in zodiacal order, at the end of Taurus, the place of its detriment.
 \end{itemize}
 
-In this way Mercury stands in the 1st house, and its square reaches the cusp of the 4th house; Mars stands in the 4th house, and its square reaches the ascendant; Mercury and Mars stand in square to each other. We do not change the positions of the other five planets. They carry no signal of their own: the years of the charts have been permuted within the block, so which chart fell to an example no longer depends on whether it is a mainshock year. Hence the only link between the features and the labels in this check is the planted configuration. All the features of the changed chart are computed anew by the rules of Section 2.3. This artificial configuration is not planted into the charts of the quiet years.
+In this way Mercury stands in the 1st house, and its square to the cusp of the 4th house is 7.4°--7.9° away from exactness, close to the limit of Mercury\textquotesingle s 8° orb (Section 2.3.3), so this aspect is weak. Mars stands in the 4th house, and its square reaches the ascendant; Mercury and Mars stand in square to each other. The planted signal is artificial, and we can give it any form, including equal houses. With equal houses, the cusps of the changed chart do not depend on the latitude of the location, so the configuration can be constructed for any location.
 
-\textbf{The strength of the signal.} Imagine a model that knows into which charts we have planted the configuration: to these it gives a confident forecast, a probability of an earthquake equal to 1; to all the other charts it gives 0.5 (for the other charts the model simply guesses the outcome at random). Its AUC is the probability that a chart of a mainshock year taken at random receives a higher forecast than a chart of a quiet year taken at random (Section 3.3.3). Let us count: in 20 cases out of 100 the signal is planted in the positive example; in the other 80 cases out of 100 there is no signal either in the positive or in the negative example, and the forecasts of the model are a matter of equal chances. The result is that the overall AUC of such a model is 0.20 + 0.80 × 0.5 = 0.60.
+We do not change the positions of the other five planets. They carry no signal of their own: the years of the charts have been permuted within the block, so the chart assigned to an example no longer depends on whether it is a mainshock year.
+
+This artificial configuration is not planted into the charts of the quiet years. Independently of the choice of the mainshock-year charts, in each block and each simulation we choose exactly 20\% of the quiet-year charts at random and rebuild them using the same equal-house grid, starting from an ascendant drawn from the same interval, 324.6° to 325.8°; the positions of the planets are not changed. Without this adjustment, the model could recognize the planted charts from the positions of the cusps alone: in all the planted charts the cusps stand at almost the same zodiacal degrees, whereas in the other charts they are built by Regiomontanus and differ from chart to chart. Since equal houses now occur equally often in the positive and negative examples, the only link between the features and the labels in this check is the planted configuration. All the features of the changed charts are computed anew by the rules of Section 2.3.
+
+\textbf{The strength of the signal.} Imagine a model that knows which charts contain the planted configuration. It assigns them a confident forecast---a probability of 1---and assigns 0.5 to every other chart. Its AUC is the probability that a chart of a mainshock year taken at random receives a higher forecast than a chart of a quiet year taken at random (Section 3.3.3). Let us count: in 20 cases out of 100 the signal is planted in the positive example; in the other 80 cases out of 100 there is no signal in either the positive or the negative example, and the model is effectively guessing: it is correct in half of such cases. The result is that the overall AUC of such a model is 0.20 + 0.80 × 0.5 = 0.60.
 
 \textbf{100 simulations of the experiment.} In each simulation the configuration is planted into a new random set of mainshock-year charts, and the entire sequence of steps of Section 1.5 is carried out, exactly as in the no-signal check:
 
@@ -2162,15 +2180,15 @@ In this way Mercury stands in the 1st house, and its square reaches the cusp of 
 
 \textbf{What we count in the end.} For each model we compute the proportion of simulations in which \(H_1\) is accepted by the rule of Section 5.2 (AUC \textgreater{} 0.55 and \(p<0.025\)).
 
-The check is considered passed if each model finds the planted signal in at least 90 simulations out of 100. In other words, the experiment must find a relationship of this strength in at least 9 simulations out of 10.
+The check is considered passed if each model finds the planted signal in at least 90 simulations out of 100. In other words, in this series each model must detect the planted configuration in at least 9 simulations out of 10.
 
-If the check is not passed, the experiment loses a signal that is certainly planted in the data. This points to an error either in the code or in the design of the experiment itself. In this case the cause is sought before the final evaluation in the same way as in the no-signal check: the correction is made to the protocol, the new version of the protocol is registered, and the check is repeated. Repeating the check without changing the design of the experiment is not allowed.
+If the check fails, the experiment does not detect a signal that is known to be present in the data. This points to an error either in the code or in the design of the experiment itself. In this case the cause is sought before the final evaluation in the same way as in the no-signal check: the correction is made to the protocol, the new version of the protocol is registered, and the check is repeated. Repeating the check without changing the design of the experiment is not allowed.
 
 \textbf{Why this does not violate preregistration.} The check uses only the years 1960--2012, which belong to the training period. The test block takes no part in it.
 
-\textbf{Reproducibility.} The choice of the charts with the planted configuration is generated by a random number generator with an initial value fixed in advance, \texttt{SEED\_POS=20250605}; the simulations are numbered from 1 to 100.
+\textbf{Reproducibility.} The choice of the charts with the planted configuration and of the quiet-year charts with rebuilt houses is generated by a random number generator with an initial value fixed in advance, \texttt{SEED\_POS=20250605}; the simulations are numbered from 1 to 100.
 
-\textbf{How to read the outcome.} The proportion of simulations with \(H_1\) accepted is reported for each model (Section 6.5). A negative result of the main experiment means that the experiment did not find a relationship. If both models passed the planted-signal check, this means that a relationship of the strength we have set or stronger has not been found in the data in at least 9 cases out of 10. A relationship weaker than the planted one may remain undetected.
+\textbf{How to read the outcome.} The proportion of simulations with \(H_1\) accepted is reported for each model (Section 6.5). A negative result in the main experiment means that the experiment did not find a relationship. If both models pass the check, this shows that they detected the particular planted configuration in at least 90 of the 100 simulations performed. It does not mean that a relationship of another type of the same strength would be detected just as often. A relationship weaker than the planted one may also remain undetected.
 
 \section{\texorpdfstring{5. Criteria for Accepting \texorpdfstring{\(\text{H}_1\)}{H1}}{5. Criteria for Accepting \textbackslash text\{H\}\_1}}\label{criteria-for-accepting-texth_1}
 
@@ -2272,7 +2290,7 @@ For the AUC threshold, this has two implications. A threshold within the range o
 
 \textbf{Consideration 2. The threshold must ensure high statistical power.} We do not know in advance how strong the relationship is, assuming that one exists at all. Therefore, the experiment is designed to answer the question "Is there at least a weak relationship?" rather than "Is the relationship strong?" The threshold separates random guessing from the weakest relationship that the experiment is still capable of detecting.
 
-Suppose that the true AUC is equal to the threshold value (0.55 in our example). The measured AUC fluctuates around its true value with approximately the same amount of variation as in the absence of a relationship. Consequently, in this situation, the relationship is detected in only half of the experiments: in half of them, the measured AUC exceeds the threshold, while in the other half it falls below it.
+Suppose that the true AUC is equal to the threshold value (0.55 in our example). The measured AUC fluctuates around its true value with approximately the same amount of variation as in the absence of a relationship. Consequently, the measured AUC exceeds the threshold in only half of the experiments; in the other half, it falls below the threshold.
 
 \begin{figure}[H]
 \centering
@@ -2305,9 +2323,9 @@ Proportion of experiments in which measured AUC exceeds 0.55
 0.60 & Almost 100\% \\
 \end{longtable}
 
-The proportion of experiments in which the measured AUC exceeds the threshold is, in essence, a measure of the statistical power of a single experiment.
+This proportion shows how often the measured AUC exceeds the threshold. Accepting \(H_1\) also requires \(p<0.025\) (Section 5.2), so the power of the whole decision rule is no higher than this proportion. It is equal to the proportion when, in a particular experiment, the permutation test already rejects at an AUC below the threshold: then every result with an AUC above the threshold passes the test as well. This is so in the figure above, where the chance ceiling is 0.525. If the test rejects only from an AUC above the threshold, the second condition cuts off part of the results, and the power is below the proportion of the table.
 
-A detection rate of 50\% occurs at any threshold when the true AUC equals that threshold: if we set the threshold at 0.54, a relationship with a true AUC of 0.54 will also be detected in half of the experiments. Thus, the 50\% power level does not, by itself, determine the threshold. The table illustrates something else: the threshold marks the midpoint of the transition zone. Below the threshold, a small proportion of experiments may still detect a relationship; at an AUC of 0.57 or higher, the relationship is detected almost every time. In other words, the model\textquotesingle s predictions are consistently better than random guessing. With \(SE\approx0.013\), the transition zone extends approximately from 0.54 to 0.57.
+A proportion of 50\% occurs at any threshold when the true AUC equals that threshold: if we set the threshold at 0.54 and the true AUC is also 0.54, the measured AUC exceeds the threshold in half of the experiments. Thus, a probability of 50\% does not, by itself, determine the threshold. The table illustrates something else: the threshold marks the midpoint of the transition zone. When the true AUC is below the threshold, the measured AUC sometimes still exceeds it; when the true AUC is 0.57 or higher, this happens almost every time. With \(SE\approx0.013\), the transition zone extends approximately from 0.54 to 0.57.
 
 \begin{figure}[H]
 \centering
@@ -2357,7 +2375,7 @@ p_{low}<0.025
 
 The significance level of 0.025 preserves an overall 5\% significance level for detecting inversion across the two models. The areas in the upper and lower tails of the AUC distribution under \(H_0\) are calculated using the same 10,000 permutations.
 
-When ranking inversion occurs, the model does distinguish between earthquake years and quiet years, but in the opposite direction: it assigns higher forecast probabilities to quiet years than to earthquake years. This can happen only if the features nevertheless contain predictive information about the event, but that information has not been identified in the expected direction. Therefore, ranking inversion neither establishes the absence of a relationship nor confirms its presence.
+When ranking inversion occurs, the model distinguishes between earthquake years and quiet years in the opposite direction: it assigns higher forecast probabilities to quiet years than to earthquake years. A consistent inversion across repeated experiments would mean that the features contain predictive information but the forecast points in the opposite direction. A single significant result can also occur by chance, so ranking inversion neither establishes the absence of a relationship nor confirms its presence.
 
 The first priority in this situation is to investigate possible implementation errors in the experiment: the orientation of the labels, the signs of the features, or artifacts caused by extrapolating the calendar regression to the test years. Only after these checks should the result itself be discussed.
 
@@ -2404,7 +2422,7 @@ By itself, a practical negative result is not rigorous proof that no relationshi
 \item
   A different encoding, a different model, or different years from the catalogue, which could reveal a strong relationship in another experiment;
 \item
-  a relationship weaker than the one planted in the planted-signal check (Section 4.3): the weaker the relationship, the more rarely the experiment finds it.
+  A relationship of another type that the model finds less often than the planted configuration: the planted-signal check (Section 4.3) says only how often the given configuration is found.
 \end{itemize}
 
 \subsection{5.5. Special Case: Empty Test Set}\label{special-case-empty-test-set}
@@ -2430,7 +2448,7 @@ The grey zone means that the overall hypothesis \(H_1\) is not accepted, there i
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-18.pdf}
-\caption{\emph{Figure: A schematic illustration using simulated data. Three numbers of one example. On the left, the permutation test: the observed AUC of 0.54 and the share of the area of the null distribution to the right of it---this is the \(p\)-value. On the right, the bootstrap: the distribution of the AUC estimate and the 95\% confidence interval {[}0.48, 0.60{]}.}}
+\caption{\emph{Illustrative figure based on simulated data: three results from one example. On the left, the permutation test shows the observed AUC of 0.54 and the upper-tail share of the null distribution, which is the \(p\)-value. On the right, the bootstrap shows the distribution of the AUC estimate and the 95\% confidence interval {[}0.48, 0.60{]}.}}
 \end{figure}
 
 Let us apply the rules in order. The overall hypothesis \(H_1\) is not accepted: the AUC is not above 0.55 (the signal is below the detection threshold), and \(p\geq0.025\) (the signal is most likely random). There is no ranking inversion: the AUC is above 0.5. There is no practical negative result: the upper bound of the confidence interval, 0.60, is above the threshold of 0.55, that is, the threshold lies inside the interval. The outcome is the grey zone: the data do not allow us to say either that there is a relationship or that there is none.
@@ -2504,7 +2522,7 @@ It does not prove:
   that the model can be applied universally to all earthquakes.
 \end{itemize}
 
-The strength of the relationship detected (presumably astrological in nature) does not change the scope of this conclusion. According to the scale in Section 5.2.1, a relationship with an AUC of 0.55--0.65 is weak, an AUC of 0.65--0.80 indicates a moderate relationship, and an AUC above 0.80 indicates a strong relationship. The stronger the relationship, the less reason there is to regard it as a chance finding. Nevertheless, even when the relationship is strong, the conclusion remains the same: a relationship has been detected, and it requires independent verification. A higher AUC increases confidence that the relationship is real, but it does not turn the finding into a claim that "the planets cause earthquakes."
+The strength of the relationship detected (presumably astrological in nature) does not change the scope of this conclusion. According to the scale in Section 5.2.1, a relationship with an AUC of 0.55--0.65 is weak, an AUC of 0.65--0.80 indicates a moderate relationship, and an AUC above 0.80 indicates a strong relationship. AUC shows how well the model distinguishes between mainshock years and quiet years, while the rarity of such a result in the absence of a relationship is assessed separately by the \(p\)-value. Nevertheless, even when the relationship is strong, the conclusion remains the same: a relationship has been detected, and it requires independent verification. A higher AUC increases confidence that the relationship is real, but it does not turn the finding into a claim that "the planets cause earthquakes."
 
 A positive result requires independent replication.
 
@@ -2523,7 +2541,7 @@ For each of the four data blocks---the training block, validation block, final f
 \item
   Diagnostic count of edge effects resulting from block-wise processing (see "Boundary effect of block-wise processing" in Section 2.1.3);
 \item
-  Number of events before and after declustering (Section 2.1.3);
+  Number of events before and after declustering (Section 2.1.3) and, if the threshold could not be determined, a note of it;
 \item
   Number of events after deduplication (Section 2.1.4);
 \item
@@ -2614,9 +2632,10 @@ Boosting
 \bottomrule\noalign{}
 \endlastfoot
 Number of pairs & Result & Result \\
-Number of location groups & Result & Result \\
+Number of location groups and of regions & Result & Result \\
 AUC & Result & Result \\
-95\% confidence interval & Result & Result \\
+95\% confidence interval by locations & Result & Result \\
+95\% confidence interval by regions & Result & Result \\
 \(p\) (upper tail) & Result & Result \\
 \(p_{low}\) (lower tail) & Result & Result \\
 Bonferroni-adjusted \(p\) (twice the original \(p\), capped at 1) & Result & Result \\
@@ -2635,7 +2654,7 @@ After the table, one overall outcome for the two models is reported. It must be 
 \item
   Ranking inversion (a diagnostic outcome);
 \item
-  Practical negative result, \(H_0\);
+  Practical negative result;
 \item
   Inconclusive result (grey zone);
 \item
@@ -2745,7 +2764,7 @@ Consequently, the conclusion must be narrowly worded, without claims such as "pe
 
 \subsection{7.3. Residual Calendar and Regional Dependence}\label{residual-calendar-and-regional-dependence}
 
-Calendar correction accounts only for patterns described by the temporal model specified in the protocol. Matching within the same location controls for persistent characteristics of that location within each pair. Cluster-based statistical analysis accounts for dependence between pairs belonging to the same location.
+Calendar correction accounts only for patterns described by the temporal model specified in the protocol. Matching within the same location controls for persistent characteristics of that location within each pair. Cluster-based statistical analysis accounts for dependence between pairs belonging to the same location, and the confidence interval by regions also for dependence between neighbouring locations of one region (Section 4.1.2).
 
 However, the following possibilities remain:
 
@@ -2851,7 +2870,7 @@ The experiment can be summarized as a straightforward sequence:
 \item
   Before the final evaluation, make sure that on data without signal the experiment accepts \(H_1\) no more often than stated (Section 4.2), and that on data with a planted signal it finds the signal (Section 4.3).
 \item
-  Calculate the AUC, the confidence interval accounting for location-based clustering, and the permutation-based \(p\)-value, simultaneously reversing the orientation of all pairs within each location.
+  Calculate the AUC, the confidence intervals accounting for location-based and region-based clustering, and the permutation-based \(p\)-value, simultaneously reversing the orientation of all pairs within each location.
 \item
   Apply the decision rule to the results obtained in Step 8.
 \end{enumerate}
@@ -3135,7 +3154,7 @@ The inverse matrix itself is
 \end{aligned}
 \]
 
-A rounding error of approximately \(10^{-6}\) in the matrix elements can produce an error of about 1\% in the determinant, while the inverse matrix can change by hundreds. The smaller the difference \(\varepsilon\) between the columns, the stronger this effect becomes. It grows in proportion to \(1/\varepsilon^2\).
+For example, with \(\varepsilon=0{,}01\) a rounding error of approximately \(10^{-6}\) in the matrix elements can produce an error of a few percent in the determinant, while the elements of the inverse matrix can change by hundreds. The smaller the difference \(\varepsilon\) between the columns, the stronger the effect of the error becomes. It grows in proportion to \(1/\varepsilon^2\).
 
 For this reason, numerical calculations are performed differently. Any matrix \(Q\) of size \(n\times6\) with linearly independent columns can be represented as a product:
 
@@ -3179,7 +3198,7 @@ The ready-made Python function \texttt{numpy.linalg.lstsq} solves the same probl
 \varepsilon_{ij}=x_{ij}-\vec{q}^T(t_i)\,\widehat{\vec{\omega}}_j.
 \]
 
-This is the same error \(\varepsilon_{ij}\) introduced in Step 1, now calculated using the estimated weights. For convenience, we will call it a residual and denote it by \(r_{ij}\), having in mind the word "rest", because we will subsequently treat this quantity as a new feature.
+This is the same error \(\varepsilon_{ij}\) introduced in Step 1, now calculated using the estimated weights. For convenience, we call this quantity a residual and denote it by \(r_{ij}\); it subsequently serves as a new feature.
 
 It is precisely these residuals \(r_{ij}\), followed by their normalized versions \(z_{ij}\), that are supplied to the models as features "cleaned" of temporal confounding. The validation and test blocks are cleaned using the same weights, the same selected columns, and the same normalization parameters calculated from the training block, in accordance with the general rule described in Section 2.3.10.
 
@@ -3197,23 +3216,23 @@ The closer \(R_j^2\) is to 1, the more closely the feature resembles a smooth fu
 
 \subsection{B.1. False Alarms of the Permutation Test}\label{b.1.-false-alarms-of-the-permutation-test}
 
-The script \texttt{false\_alarms.py} computes two tables of the protocol: the table of false alarms of the permutation test without balance by years (Section 2.2.5) and the same table for the pairs composed in chains (Section 4.1.1). Both tables answer one question: how often the permutation test fires falsely when the forecast of the model depends on the year more or less strongly.
+The script \texttt{false\_alarms.py} computes two tables of the protocol: the table of false alarms of the permutation test without balance by years (Section 2.2.5) and the same table for the pairs composed in chains (Section 4.1.1). Both tables answer the same question: how often does the permutation test produce a false alarm when the model\textquotesingle s forecast depends to varying degrees on the year?
 
-A false alarm is a situation in which the permutation test declares a result non-random on data that contain no relationship between the charts and the earthquakes. To learn how often this happens, the script repeats the calculation many times on random numbers, imitating the forecast of a model that cannot forecast at all. One such repetition of the calculation is called a simulation. In each simulation, the forecast of every example is built from random numbers.
+A false alarm is a situation in which the permutation test declares a result non-random on data that contain no relationship between the charts and the earthquakes. To learn how often this happens, the script repeats the calculation many times using random numbers to imitate the forecasts of a model with no predictive ability. One such repetition of the calculation is called a simulation. In each simulation, the forecast of every example is built from random numbers.
 
 \textbf{1. The forecast of the model for an example.}
 
 In a simulation, every forecast of the model has two components. The first is tied to the year of the example itself. This part of the forecast is common to all the examples of one year. The second component is tied to the individual features of the chart.
 
-In Section 2.2.5 we imitate the forecasts of a model that cannot forecast. The examples of a pair belong to different years. The share \(s\) is fixed in advance and takes different values---one for each row of the table.
+In Section 2.2.5 we imitate the forecasts of a model with no predictive ability. The examples of a pair belong to different years. The share \(s\) is fixed in advance and takes different values---one for each row of the table.
 
 Therefore, the calculation needs forecasts that contain no relationship with the earthquakes but depend on the year to a degree fixed in advance.
 
-Suppose we have the set of forecasts of a model with no predictive power over the whole test set. A set of forecasts is simply a set of numbers (one number for each example of a pair, and so for all the pairs). These numbers have a variance---the mean square of the deviation of a number from the mean.
+Suppose we have the set of forecasts of a model with no predictive power over the whole test set. A set of forecasts is simply a set of numbers, with one number for every example across all the pairs. These numbers have a variance---the mean square of the deviation of a number from the mean.
 
 Then the share \(s\) is the part of the variance of all these forecasts that is tied to the year alone. For example, at \(s=0.2\), 20\% of the spread of all the forecasts on the test set is tied to the year.
 
-To obtain forecasts with a given share \(s\), the forecast of every example is composed of two terms, and both terms are random decimal numbers. The first term is taken one for the whole year, for all the examples of that year: this is the common part. The second term is generated at random for each example: this is the individual part of the forecast, which imitates the features of the ingress chart.
+To obtain forecasts with a given share \(s\), the forecast of every example is composed of two terms, and both terms are random decimal numbers. The same first term is used for every example from a given year: this is the common part. The second term is drawn separately for each example: this is the individual part of the forecast, which imitates the features of the ingress chart.
 
 Both numbers are added with weighting coefficients chosen so that the common part accounts for the share \(s\) of the variance of the resulting forecasts. The numbers themselves are drawn from the normal distribution with mean 0 and variance 1, so the forecasts are also normal with mean 0 and variance 1. For numbers of such a distribution, positive and negative values come up equally often, about two thirds of the numbers lie between \(-1\) and \(1\), and almost all lie between \(-3\) and \(3\).
 
@@ -3223,7 +3242,7 @@ We define an artificial quantity \(f_i\)---a decimal number, the forecast of the
 f_i=\sqrt{s}\cdot c_{t_i}+\sqrt{1-s}\cdot\varepsilon_i
 \]
 
-Here \(\sqrt{s}\) and \(\sqrt{1-s}\) are the weighting coefficients, \(\sqrt{s}\cdot c_{t_i}\) is the common part of the forecast, and \(\sqrt{1-s}\cdot\varepsilon_i\) is the individual part, which imitates the dependence on the features of the chart. The larger the number \(f_i\), the more strongly the model expects an earthquake. The quantities of the formula:
+Here \(\sqrt{s}\) and \(\sqrt{1-s}\) are the weighting coefficients, \(\sqrt{s}\cdot c_{t_i}\) is the common part of the forecast, and \(\sqrt{1-s}\cdot\varepsilon_i\) is the individual part, which imitates the dependence on the features of the chart. The larger the number \(f_i\), the more strongly the model expects an earthquake. The symbols have the following meanings:
 
 \begin{itemize}
 \tightlist
@@ -3247,9 +3266,9 @@ where \(D(\cdot)\) is the variance of the quantity in brackets. The first term, 
 
 \textbf{2. Ranks.}
 
-For each set of forecasts we need to compute the AUC. The AUC (Section 3.3.3) compares the forecasts pairwise: for each "mainshock year, quiet year" pair it checks which of the two examples has the higher forecast. By how much it is higher does not matter. The AUC is the proportion of "mainshock year, quiet year" pairs in which the forecast of the mainshock year is higher than the forecast of the quiet year.
+For each set of forecasts we need to compute the AUC. The AUC (Section 3.3.3) compares the forecasts pairwise: for each "mainshock year, quiet year" pair it checks which of the two examples has the higher forecast. The size of the difference does not matter. The AUC is the proportion of "mainshock year, quiet year" pairs in which the forecast of the mainshock year is higher than the forecast of the quiet year.
 
-Let us show with an example that the AUC depends only on which forecasts are higher than which, and not on by how much. Let there be four examples: two mainshock years and two quiet years, with the following forecasts:
+Let us use an example to show that AUC depends only on the ordering of the forecasts, not on the size of the differences between them. Let there be four examples: two mainshock years and two quiet years, with the following forecasts:
 
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}lll@{}}
@@ -3297,7 +3316,7 @@ The mainshock year is higher in two pairs out of four, and the AUC is \(2/4=0.5\
 
 Now let us give the same examples other forecasts with the same order: 90, 30, 20, 40. In the first pair 90 is greater than 30, in the second 90 is greater than 40, in the third 20 is less than 30, in the fourth 20 is less than 40. The answers are the same: "yes", "yes", "no", "no", and the AUC is again 0.5. The differences between the numbers have changed, but the result has not: the AUC depends only on which of the two examples is higher.
 
-Therefore, instead of the numbers \(f_i\) themselves we can take their places in the common order. Let us arrange the forecasts 0.9, 0.2, \(-0.5\), 0.4 in ascending order: \(-0.5\), 0.2, 0.4, 0.9. The place of an example in this order is called its \emph{rank}: the example with the lowest forecast has rank 1, the next one 2, and so on. The table of the example together with the ranks:
+Therefore, instead of the numbers \(f_i\) themselves we can take their places in the common order. Let us arrange the forecasts 0.9, 0.2, \(-0.5\), 0.4 in ascending order: \(-0.5\), 0.2, 0.4, 0.9. The place of an example in this order is called its \emph{rank}: the example with the lowest forecast has rank 1, the next one 2, and so on. The following table adds the ranks to the example:
 
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}llll@{}}
@@ -3313,7 +3332,7 @@ Example & Label & Forecast & Rank \\
 4 & 0 & 0.4 & 3 \\
 \end{longtable}
 
-Through the ranks, computing the AUC is much simpler. Usually, by going through the pairs, we compare numbers as many times as there are pairs, that is, the number of mainshock years multiplied by the number of quiet years; with a thousand pairs this is a million comparisons. With the ranks nothing needs to be compared. Let us add up the ranks of the mainshock years: \(4+1=5\). If the mainshock years were the lowest, their ranks would be 1 and 2, and the sum 3; then they would not be higher than a single quiet year. Every quiet year that stands below a mainshock year raises that mainshock year by one place and adds one to the sum. Therefore the number of pairs in which the mainshock year is higher is \(5-3=2\)---the same number that going through the pairs gave. Instead of a million comparisons, one has to add up the ranks of the mainshock years and subtract one number.
+Using ranks makes computing the AUC much simpler. Usually, by going through the pairs, we compare numbers as many times as there are pairs, that is, the number of mainshock years multiplied by the number of quiet years; with a thousand pairs this is a million comparisons. Once the ranks are known, no further pairwise comparisons are needed. Let us add up the ranks of the mainshock years: \(4+1=5\). If the mainshock years were the lowest, their ranks would be 1 and 2, and the sum 3; then they would not be higher than a single quiet year. Every quiet year that stands below a mainshock year raises that mainshock year by one place and adds one to the sum. Therefore the number of pairs in which the mainshock year is higher is \(5-3=2\)---the same number that going through the pairs gave. Instead of a million comparisons, one has to add up the ranks of the mainshock years and subtract one number.
 
 If several examples have equal forecasts, they occupy neighbouring places and share them equally: each receives the mean of its first and last place. As a formula:
 
@@ -3350,7 +3369,7 @@ where:
 \item
   \(y_i\) is the label of example \(i\): 1 if it is a mainshock year and 0 if it is a quiet year (Section 1.4);
 \item
-  \(P\) and \(N\) are how many examples with label 1 and how many with label 0 the simulation has. Each pair gives one example of each kind, so \(P=N\);
+  \(P\) and \(N\) are the numbers of examples with labels 1 and 0, respectively. Each pair gives one example of each kind, so \(P=N\);
 \item
   \(R\) is the sum of the ranks of the examples with label 1.
 \end{itemize}
@@ -3361,7 +3380,7 @@ The sum of ranks \(R\) is the Wilcoxon statistic, and \(R-P(P+1)/2\) is the Mann
 
 \textbf{4. Permutations by location.}
 
-The permutation test (Section 4.1.1) compares the AUC obtained on the true labels with the AUC obtained when the labels are permuted. By the rule of the test, the labels change not one example at a time but at once in all the pairs of one location. Therefore, for each permutation the new labels of all the examples have to be obtained.
+The permutation test (Section 4.1.1) compares the AUC obtained on the true labels with the AUC obtained when the labels are permuted. By the rule of the test, the labels are not changed one example at a time; instead, they are changed simultaneously for all pairs from the same location. Therefore, for each permutation the new labels of all the examples have to be obtained.
 
 We use the following method of computation. In each permutation, every location is assigned a random number equal to 0 or 1 with equal probability. If this number is 0, the labels of the pairs of the location stay as they are; if 1, they are swapped. The new label of example \(i\) in permutation \(j\) is obtained by the formula:
 
@@ -3455,7 +3474,7 @@ The middle column holds the rows of the matrix that the script builds: in each r
 
 \textbf{5. The \(p\)-value and the decision.}
 
-From the AUC that came out for each permutation, it has to be decided whether the permutation test fired in a single simulation. For this, by the rule of Section 4.1.1, the \(p\)-value is computed with the "plus one" correction:
+To decide whether the permutation test fires in a given simulation, we compare the observed AUC with the AUCs of all the permutations. For this, by the rule of Section 4.1.1, the \(p\)-value is computed with the "plus one" correction:
 
 \[
 p=\frac{k+1}{B+1},
@@ -3465,7 +3484,7 @@ where \(k\) is the number of permutations whose AUC is not below the observed on
 
 The condition \(p<\alpha\) means the same as \(k+1<\alpha(B+1)\). With \(B=1000\) and \(\alpha=0.025\) this means: there must be at most 24 permutations out of 1000 with an AUC not below the observed one.
 
-\textbf{6. The threshold of firing.}
+\textbf{6. The rejection threshold.}
 
 For the second table (Section 4.1.1) we need to know from which AUC the permutation test fires in a given simulation. For this, the quantile is taken from the AUCs of all the permutations:
 
@@ -3473,7 +3492,7 @@ For the second table (Section 4.1.1) we need to know from which AUC the permutat
 \mathrm{AUC}_{\alpha}=\mathrm{quantile}_{1-\alpha}\left(\mathrm{AUC}_{\mathrm{perm},1},\ldots,\mathrm{AUC}_{\mathrm{perm},B}\right).
 \]
 
-The quantile of level \(1-\alpha=1-0.025=0.975\) is the number that 97.5\% of all the numbers of the set do not exceed. Therefore the share of permutations with an AUC not below \(\mathrm{AUC}_{\alpha}\) equals \(\alpha=0.025\). The quantity \(\mathrm{AUC}_{\alpha}\) shows, approximately, from which value the observed AUC leads to firing.
+The quantile of level \(1-\alpha=1-0.025=0.975\) is the value that approximately 97.5\% of the values of the set do not exceed. With tied AUC values and quantile interpolation, the share of the values above it may differ from 2.5\%. Therefore \(\mathrm{AUC}_{\alpha}\) shows, approximately, from which value of the observed AUC the test fires, while the exact decision is based on the \(p\)-value from item 5.
 
 \textbf{7. A row of the table.}
 
@@ -3517,7 +3536,7 @@ where:
 
 For the first table, 1000 simulations are made for each row, and each row is computed separately: the random numbers for it are drawn anew. For the second table, 4000 simulations are made; in each simulation the pairs are composed once, and then all eight rows are computed with them. This is possible because the composition of the pairs does not depend on the share \(s\), while the forecast and the permutation test do.
 
-\textbf{An example of the work of the script on three pairs.} Let three pairs be composed in the test block: in location \(L_1\) the mainshock year 2014 received 2015 as its pair, in \(L_2\) these are 2015 and 2016, and in \(L_3\), 2014 and 2016. Take \(s=1\), and let the random numbers for the common part of the forecast come out as follows: \(c_{2014}=0.9\), \(c_{2015}=0.2\), \(c_{2016}=-0.7\). By the formula of item 1, at \(s=1\) the forecast equals the number of the year. By the formulas of items 1--3 we obtain:
+\textbf{An example with three pairs.} Let three pairs be composed in the test block: in location \(L_1\) the mainshock year 2014 received 2015 as its pair, in \(L_2\) these are 2015 and 2016, and in \(L_3\), 2014 and 2016. Take \(s=1\), and let the random numbers for the common part of the forecast come out as follows: \(c_{2014}=0.9\), \(c_{2015}=0.2\), \(c_{2016}=-0.7\). By the formula of item 1, at \(s=1\) the forecast equals the number of the year. By the formulas of items 1--3 we obtain:
 
 \Needspace{6\baselineskip}
 \begin{longtable}[]{@{}
@@ -3662,8 +3681,8 @@ Only the permutation "in none of the locations" reaches the observed AUC: in it 
 
 \textbf{Unique Quiet (Control) Year.} A quiet year \((L,Y')\) that is matched with only one event of location \(L\) in the pairs of a block (Section 2.2.4).
 
-\textbf{No-Signal Check.} A series of simulations of the entire experiment on real pairs and labels, but with the charts permuted at random between the years of a block. Shows how often the experiment accepts \(H_1\) when there is certainly no relationship between the charts and the earthquakes.
+\textbf{No-Signal Check.} A series of simulations of the entire experiment on real pairs and labels, but with the charts permuted at random between the years of a block. This check shows how often the experiment accepts \(H_1\) when there is certainly no relationship between the charts and the earthquakes.
 
-\textbf{Planted-Signal Check.} A series of simulations of the entire experiment on data where an astrological configuration of known strength is planted into a share of the charts of the mainshock years. Shows how often the experiment accepts \(H_1\) when a relationship is certainly there (Section 4.3).
+\textbf{Planted-Signal Check.} A series of simulations of the entire experiment on data where an astrological configuration of known strength is planted into a share of the charts of the mainshock years. This check shows how often the experiment accepts \(H_1\) when a relationship is certainly there (Section 4.3).
 
 \textbf{Cyclic Basis.} A set of sines and cosines with periods specified in advance, used to describe the calendar cycles.

@@ -64,8 +64,9 @@ pipenv run python planning/auc_spread.py
 
 ## The protocol
 
-`protocol/protocol.pdf` is the protocol of the experiment, draft 0.4 (not
-registered yet). Its sources are beside it: `protocol.tex` is the main file,
+`protocol/protocol.pdf` is the protocol of the experiment, version 0.5
+(registered before the code of the checks of Sections 4.2 and 4.3 is
+written). Its sources are beside it: `protocol.tex` is the main file,
 `preamble.tex` the settings, `titlepage.tex` the title page, `body.tex` the
 text, `references.bib` the bibliography, and `figures/` holds every picture as
 an SVG source and as the PDF that the text includes. The title page names the
@@ -75,7 +76,8 @@ stored: its LaTeX is generated from the Russian Markdown and is not kept here.
 
 Each release is archived on Zenodo with a DOI. Version `v0.1` is
 [10.5281/zenodo.25586078](https://doi.org/10.5281/zenodo.25586078), `v0.2` is
-[10.5281/zenodo.25612790](https://doi.org/10.5281/zenodo.25612790) and `v0.3` is
-[10.5281/zenodo.25637892](https://doi.org/10.5281/zenodo.25637892); the DOI
+[10.5281/zenodo.25612790](https://doi.org/10.5281/zenodo.25612790), `v0.3` is
+[10.5281/zenodo.25637892](https://doi.org/10.5281/zenodo.25637892) and `v0.4` is
+[10.5281/zenodo.25698362](https://doi.org/10.5281/zenodo.25698362); the DOI
 of the latest version is
 [10.5281/zenodo.25586077](https://doi.org/10.5281/zenodo.25586077).

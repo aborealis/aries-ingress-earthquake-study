@@ -8,7 +8,7 @@
   <text x="348.3" y="134.0" text-anchor="middle" font-size="15.4" fill="#1f2937" font-weight="bold">Threshold 0.55</text>
   <text x="348.3" y="118.0" text-anchor="middle" font-size="15.4" fill="#1f2937" font-weight="bold">True AUC = 0.55 = threshold</text>
   <text x="553.0" y="245.0" text-anchor="middle" font-size="16.8" fill="#1f2937" font-weight="bold">Power ~ 50%</text>
-  <text x="200.0" y="245.0" text-anchor="middle" font-size="15.4" fill="#1f2937">Miss (false H₀)</text>
+  <text x="200.0" y="245.0" text-anchor="middle" font-size="15.4" fill="#1f2937">Not detected</text>
   <line x1="105.0" y1="386.0" x2="689.0" y2="386.0" stroke="#9ca3af" stroke-width="1"/>
   <line x1="105.0" y1="386.0" x2="105.0" y2="392.0" stroke="#9ca3af" stroke-width="1"/>
   <text x="105.0" y="408.0" text-anchor="middle" font-size="15.4" fill="#374151" transform="translate(0.0,4.0)">0.50</text>
