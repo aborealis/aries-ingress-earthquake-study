@@ -1,6 +1,6 @@
 """Centres of cells used by the tests of the pairing."""
 
-from type_annotations import Cell, Cells
+from helpers.type_annotations import Cell, Cells
 
 # Four degrees of longitude apart on the equator: about 445 km.
 CELL_A: Cell = (1.0, 1.0)

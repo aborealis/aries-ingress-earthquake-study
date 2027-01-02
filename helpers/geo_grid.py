@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from type_annotations import Events, EventsWithCell
+from helpers.type_annotations import Events, EventsWithCell
 
 # --- Geographic grid (article 2.1.4) ---
 CELL_SIZE_DEGREES = 2.0

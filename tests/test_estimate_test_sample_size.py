@@ -1,10 +1,10 @@
 """Tests of planning.estimate_test_sample_size."""
 
-from catalog.astronomical_years import add_astronomical_year
-from catalog.geo_grid import add_cell_centers
+from helpers.astronomical_years import add_astronomical_year
+from helpers.geo_grid import add_cell_centers
+from helpers.type_annotations import Cell
 from planning.estimate_test_sample_size import BlockCounts, count_test_block
 from tests.events import EventRow, make_events
-from type_annotations import Cell
 
 CELL_1_1 = (0.9, 0.9)
 CELL_3_1 = (2.0, 0.9)

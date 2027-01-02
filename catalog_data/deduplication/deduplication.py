@@ -1,7 +1,7 @@
 """One event of each group: the best one (article, sections 2.1.2 and 2.1.4)."""
 
-from catalog.geo_grid import CELL_COLUMNS
-from type_annotations import Events, EventsWithYearAndCell
+from helpers.geo_grid import CELL_COLUMNS
+from helpers.type_annotations import Events, EventsWithYearAndCell
 
 BEST_EVENT_FIRST = ['magnitude', 'time', 'event_id']
 

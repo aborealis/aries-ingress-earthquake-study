@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import swisseph3 as swe
 
-from type_annotations import Events, EventsWithYear
+from helpers.type_annotations import Events, EventsWithYear
 
 # Julian day number of 1 January 1970, 0:00 Universal Time: the epoch
 # pandas Timestamp(…, unit='D') counts from.

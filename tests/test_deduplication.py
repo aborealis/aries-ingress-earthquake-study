@@ -1,10 +1,12 @@
-"""Tests of catalog.deduplication."""
+"""Tests of catalog_data.deduplication.deduplication."""
 
-from catalog.astronomical_years import add_astronomical_year
-from catalog.deduplication import keep_one_event_per_cell_year
-from catalog.geo_grid import add_cell_centers
+from catalog_data.deduplication.deduplication import (
+    keep_one_event_per_cell_year,
+)
+from helpers.astronomical_years import add_astronomical_year
+from helpers.geo_grid import add_cell_centers
+from helpers.type_annotations import Events
 from tests.events import EventRow, make_events
-from type_annotations import Events
 
 
 def event_in_cell(event_id: int, time: str, magnitude: float) -> EventRow:

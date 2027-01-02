@@ -2,9 +2,9 @@
 
 import numpy as np
 
+from helpers.type_annotations import Candidates
 from planning.uneven_use_of_years import draw_pairs_at_random
 from tests.cells import CELL_A, CELL_B, CELLS
-from type_annotations import Candidates
 
 
 def test_every_event_gets_a_free_year() -> None:

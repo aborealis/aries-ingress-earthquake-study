@@ -1,6 +1,6 @@
-"""Tests of catalog.geo_grid."""
+"""Tests of helpers.geo_grid."""
 
-from catalog.geo_grid import add_cell_centers
+from helpers.geo_grid import add_cell_centers
 from tests.events import make_events
 
 NOON = '2019-01-20 12:00'

@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from type_annotations import Events
+from helpers.type_annotations import Events
 
 EventRow = tuple[int, str, float, float, float, float]
 """One event: (event_id, time, latitude, longitude, depth_km, magnitude)."""

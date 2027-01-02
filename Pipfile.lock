@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "0d228d51ecf335e63376b2f5768f36fc4b47f7dbe3f9c911961189a5a9680e9c"
+            "sha256": "5b25cd24349dc0cc71c485f419f5a59aeb39485effe188c0a0646c1a654b8e80"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -1285,6 +1285,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.7'",
             "version": "==0.17.8"
+        },
+        "scikit-learn-stubs": {
+            "hashes": [
+                "sha256:5d51257ab62c79d265fa7b05e69ad64b038ac7803bfb1d6490562d4da3109aae",
+                "sha256:6a41fd3e26aedb923298c3f68a0746d2eed757f24615173f900ce2b942d70814"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.9'",
+            "version": "==0.0.3"
         },
         "types-tqdm": {
             "hashes": [

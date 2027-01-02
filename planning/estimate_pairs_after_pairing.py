@@ -12,13 +12,14 @@ as it is the year of an event. Which events stay depends on the random
 draws: the rule is repeated several times in each block, and the mean number
 of pairs is reported.
 
-The estimate is provisional: declustering (article 2.1.3) is not written
-yet, so every event that passed the filters is taken as closing a year, and
-the estimate is to be made again on the main shocks.
+The estimate is provisional: it is made before declustering (article
+2.1.3), so every event that passed the filters is taken as closing a year,
+and the estimate is to be made again on the main shocks.
 
 Usage: python planning/estimate_pairs_after_pairing.py
 
-The catalog file and the number of runs are the constants CATALOG and RUNS.
+The number of runs is the constant RUNS. The catalog file and the blocks of
+years are the constants CATALOG and BLOCKS of helpers/experiment.py.
 """
 import math
 import sys
@@ -34,13 +35,16 @@ from tqdm import tqdm
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from catalog.astronomical_years import add_astronomical_year
-from catalog.catalog_loader import load_iscgem
-from catalog.deduplication import keep_one_event_per_cell_year
-from catalog.distance import EARTH_RADIUS_KM, distance_km
-from catalog.filters import apply_fixed_filters
-from catalog.geo_grid import add_cell_centers
-from type_annotations import (
+from catalog_data.deduplication.deduplication import (
+    keep_one_event_per_cell_year,
+)
+from catalog_data.filtering.filters import apply_fixed_filters
+from catalog_data.helpers.distance import EARTH_RADIUS_KM, distance_km
+from catalog_data.raw_data.catalog_loader import load_iscgem
+from helpers.astronomical_years import add_astronomical_year
+from helpers.experiment import BLOCKS, CATALOG
+from helpers.geo_grid import add_cell_centers
+from helpers.type_annotations import (
     Candidates,
     Cell,
     Cells,
@@ -52,20 +56,11 @@ from type_annotations import (
     YearsOfEvents,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CATALOG = PROJECT_ROOT / 'data' / 'isc-gem-cat.csv'
-
 WINDOW_YEARS = 3
 RADIUS_KM = 200.0
 DEGREES_OF_RADIUS = math.degrees(RADIUS_KM / EARTH_RADIUS_KM)
 SEED_NEG = 20250601
 RUNS = 100
-BLOCKS: tuple[tuple[str, int, int], ...] = (
-    ('training block', 1960, 2006),
-    ('validation block', 2007, 2012),
-    ('full training block', 1960, 2012),
-    ('test block', 2014, 2021),
-)
 
 
 def has_shock_within(

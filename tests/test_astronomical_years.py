@@ -1,8 +1,8 @@
-"""Tests of catalog.astronomical_years."""
+"""Tests of helpers.astronomical_years."""
 
 import pandas as pd
 
-from catalog.astronomical_years import add_astronomical_year, spring_ingress
+from helpers.astronomical_years import add_astronomical_year, spring_ingress
 from tests.events import make_events
 
 

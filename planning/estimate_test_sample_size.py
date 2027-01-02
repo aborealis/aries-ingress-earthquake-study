@@ -5,14 +5,14 @@ cells of the grid, astronomical years, one event per cell and year of
 article 2.1.4) and counts what the test block, the astronomical years
 2014–2021, holds.
 
-The count of cell-years is an upper estimate of the number of positive
-examples: declustering (article 2.1.3) and the search for a quiet year
-(article 2.2) can only remove candidates. These two steps are not
-written yet.
+The count is taken before declustering (article 2.1.3) and is an upper
+estimate of the number of positive examples: declustering and the search
+for a quiet year (article 2.2) can only remove candidates. The search for a
+quiet year is not written yet.
 
 Usage: python planning/estimate_test_sample_size.py
 
-The catalog file is the constant CATALOG.
+The catalog file is the constant CATALOG of helpers/experiment.py.
 """
 
 import sys
@@ -24,15 +24,15 @@ from pathlib import Path
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from catalog.astronomical_years import add_astronomical_year
-from catalog.catalog_loader import load_iscgem
-from catalog.deduplication import keep_one_event_per_cell_year
-from catalog.filters import apply_fixed_filters
-from catalog.geo_grid import CELL_COLUMNS, add_cell_centers
-from type_annotations import EventsWithYearAndCell
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-CATALOG = PROJECT_ROOT / 'data' / 'isc-gem-cat.csv'
+from catalog_data.deduplication.deduplication import (
+    keep_one_event_per_cell_year,
+)
+from catalog_data.filtering.filters import apply_fixed_filters
+from catalog_data.raw_data.catalog_loader import load_iscgem
+from helpers.astronomical_years import add_astronomical_year
+from helpers.experiment import CATALOG
+from helpers.geo_grid import CELL_COLUMNS, add_cell_centers
+from helpers.type_annotations import EventsWithYearAndCell
 
 FIRST_TEST_YEAR = 2014
 LAST_TEST_YEAR = 2021

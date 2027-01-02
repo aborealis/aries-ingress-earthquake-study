@@ -8,9 +8,11 @@ from collections.abc import Callable
 
 import pandas as pd
 
-from catalog.deduplication import keep_best_event_of_each_group
-from catalog.distance import distance_km
-from type_annotations import Events, RemovedCounts
+from catalog_data.deduplication.deduplication import (
+    keep_best_event_of_each_group,
+)
+from catalog_data.helpers.distance import distance_km
+from helpers.type_annotations import Events, RemovedCounts
 
 MIN_MAGNITUDE = 5.5
 MAX_DEPTH_KM = 300.0

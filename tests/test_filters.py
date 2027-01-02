@@ -1,6 +1,6 @@
-"""Tests of catalog.filters."""
+"""Tests of catalog_data.filtering.filters."""
 
-from catalog.filters import (
+from catalog_data.filtering.filters import (
     apply_fixed_filters,
     drop_duplicates,
     drop_incomplete_records,
@@ -8,8 +8,8 @@ from catalog.filters import (
     keep_magnitude_at_least,
     keep_within_latitude_band,
 )
+from helpers.type_annotations import Events
 from tests.events import EventRow, make_events
-from type_annotations import Events
 
 NOON = '2019-01-20 12:00'
 POINT = (10.0, 20.0, 10.0)

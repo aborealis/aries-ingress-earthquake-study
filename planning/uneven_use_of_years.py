@@ -10,13 +10,13 @@ event of that cell.
 Which years are taken depends on the draws, so the rule is repeated many times, and
 the mean count of each year is reported.
 
-Declustering (article 2.1.3) is not written yet, so every event that passed the filters
-is taken as closing a year.
+The count is made before declustering (article 2.1.3), so every event that passed
+the filters is taken as closing a year.
 
 Usage: python planning/uneven_use_of_years.py
 
-The catalog file is the constant CATALOG of estimate_pairs_after_pairing; the
-number of runs is the constant RUNS.
+The catalog file is the constant CATALOG of helpers/experiment.py; the number
+of runs is the constant RUNS.
 """
 
 import sys
@@ -30,13 +30,19 @@ from tqdm import tqdm
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from helpers.experiment import CATALOG
+from helpers.type_annotations import (
+    Candidates,
+    Cells,
+    QuietYears,
+    TakenYears,
+    YearsOfEvents,
+)
 from planning.estimate_pairs_after_pairing import (
-    CATALOG,
     candidates_of_block,
     free_years,
     load_events,
 )
-from type_annotations import Candidates, Cells, QuietYears, TakenYears, YearsOfEvents
 
 FIRST_YEAR, LAST_YEAR = 2014, 2021
 SEED = 2026

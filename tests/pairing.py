@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from type_annotations import Candidates, Cells, YearsOfEvents
+from helpers.type_annotations import Candidates, Cells, YearsOfEvents
 
 YEARS = list(range(2014, 2022))
 

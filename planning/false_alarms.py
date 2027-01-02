@@ -27,7 +27,7 @@ every event that passed the filters is taken as closing a year.
 
 Usage: python planning/false_alarms.py
 
-The catalog file is the constant CATALOG of estimate_pairs_after_pairing; the
+The catalog file is the constant CATALOG of helpers/experiment.py; the
 numbers of experiments and permutations are the constants EXPERIMENTS,
 CHAIN_EXPERIMENTS and PERMUTATIONS.
 """
@@ -43,6 +43,12 @@ from tqdm import tqdm
 if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from helpers.type_annotations import (
+    Candidates,
+    Cells,
+    YearsOfBlock,
+    YearsOfEvents,
+)
 from planning.estimate_pairs_after_pairing import pairs_of_block
 from planning.uneven_use_of_years import (
     FIRST_YEAR,
@@ -51,7 +57,6 @@ from planning.uneven_use_of_years import (
     candidates_of_test_block,
     draw_pairs_at_random,
 )
-from type_annotations import Candidates, Cells, YearsOfBlock, YearsOfEvents
 
 LEVEL = 0.025
 SHARES: tuple[float, ...] = (0.01, 0.03, 0.05, 0.1, 0.2, 0.35, 0.5, 1.0)

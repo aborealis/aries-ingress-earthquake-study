@@ -1,0 +1,1 @@
+# Removing the Calendar Component

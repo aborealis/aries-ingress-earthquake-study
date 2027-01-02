@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from type_annotations import Events
+from helpers.type_annotations import Events
 
 
 def load_iscgem(path: Path) -> Events:

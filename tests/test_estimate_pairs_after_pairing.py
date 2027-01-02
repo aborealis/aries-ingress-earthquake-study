@@ -4,9 +4,10 @@ from hashlib import md5
 
 import numpy as np
 
-from catalog.astronomical_years import add_astronomical_year
-from catalog.distance import distance_km
-from catalog.geo_grid import add_cell_centers
+from catalog_data.helpers.distance import distance_km
+from helpers.astronomical_years import add_astronomical_year
+from helpers.geo_grid import add_cell_centers
+from helpers.type_annotations import Cell, EventsWithYearAndCell
 from planning.estimate_pairs_after_pairing import (
     RADIUS_KM,
     candidates_of_block,
@@ -21,7 +22,6 @@ from planning.estimate_pairs_after_pairing import (
 from tests.cells import CELL_A, CELL_B, CELL_C, CELL_D
 from tests.events import EventRow, make_events
 from tests.pairing import YEARS, random_structure
-from type_annotations import Cell, EventsWithYearAndCell
 
 POINT_DEPTH = 10.0
 FIRST_YEAR, LAST_YEAR = 2014, 2021

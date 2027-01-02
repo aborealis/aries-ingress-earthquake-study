@@ -14,9 +14,11 @@ venv/
 # Environment variables and secrets
 .env
 
-# The ISC-GEM catalogue is not stored in the repository (see data/README.md)
+# The raw ISC-GEM catalogue is stored in the repository as it was downloaded
+# (see data/README.md); nothing else is stored under data/ yet
 data/*
 !data/README.md
+!data/raw/
 
 # Auxiliary files of a LaTeX build in protocol/
 protocol/*.aux

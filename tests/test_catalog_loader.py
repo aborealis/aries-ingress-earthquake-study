@@ -1,8 +1,8 @@
-"""Tests of catalog.catalog_loader."""
+"""Tests of catalog_data.raw_data.catalog_loader."""
 
 from pathlib import Path
 
-from catalog.catalog_loader import load_iscgem
+from catalog_data.raw_data.catalog_loader import load_iscgem
 
 CATALOG_LINES = [
     '# ISC-GEM Global Instrumental Earthquake Catalogue',

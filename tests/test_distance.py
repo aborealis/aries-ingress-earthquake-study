@@ -1,8 +1,8 @@
-"""Tests of catalog.distance."""
+"""Tests of catalog_data.helpers.distance."""
 
 import numpy as np
 
-from catalog.distance import distance_km
+from catalog_data.helpers.distance import distance_km
 
 
 def test_one_degree_of_longitude_on_the_equator_is_111_km() -> None:
